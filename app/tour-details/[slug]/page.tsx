@@ -20,11 +20,9 @@ const ROUTE = '#f4553a';
 const GREEN = '#1a9b55';
 const PRICE_RED = '#d92d20';
 
-//const API_HOST = 'https://vantratours-swart.vercel.app';
 const DEFAULT_CURRENCY = 'AED';
 const WHATSAPP = 'https://wa.me/971508778139';
 
-//const imageSrc = (img?: string) => (img && img.startsWith('/api/') ? `${API_HOST}${img}` : img || '');
 const imageSrc = (img?: string | null): string => {
   if (!img) return '';
 
@@ -34,6 +32,7 @@ const imageSrc = (img?: string | null): string => {
 
   return img.startsWith('/') ? img : `/${img}`;
 };
+
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
 /* ------------------------------------------------------------------ */
@@ -68,6 +67,8 @@ interface Related {
 }
 
 type Availability = 'idle' | 'loading' | 'available' | 'unavailable';
+
+type FormError = { index: number; field: 'time' | 'pickup'; msg: string } | null;
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -117,6 +118,7 @@ const num = (...vals: any[]): number => {
   }
   return 0;
 };
+
 function normaliseOption(o: any, i: number, fallbackPrice: number): OptionView {
   const isGroup = o.pricingType === 'group';
   const adult = num(o.adultPrice, o.pricePerPerson, o.price, fallbackPrice);
@@ -129,7 +131,9 @@ function normaliseOption(o: any, i: number, fallbackPrice: number): OptionView {
     features: Array.isArray(o.features)
       ? o.features
           .map((f: any) =>
-            typeof f === 'string' ? { icon: 'check', label: f } : { icon: f?.icon, label: f?.label || f?.title || f?.name || '' }
+            typeof f === 'string'
+              ? { icon: 'check', label: f }
+              : { icon: f?.icon, label: f?.label || f?.title || f?.name || '' }
           )
           .filter((f: any) => f.label)
       : [],
@@ -178,7 +182,9 @@ const ICON_PATHS: Record<string, string> = {
 
 const Icon = ({ name, className = 'w-5 h-5' }: { name?: string; className?: string }) => {
   // emoji (or any short non-key text) is rendered as-is, e.g. the icons coming from the API features
-  if (name && !ICON_PATHS[name] && name.length <= 4) return <span className="text-base leading-none">{name}</span>;
+  if (name && !ICON_PATHS[name] && name.length <= 4) {
+    return <span className="text-base leading-none">{name}</span>;
+  }
   return (
     <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" d={ICON_PATHS[name || 'check'] || ICON_PATHS.check} />
@@ -223,7 +229,10 @@ const Stars = ({ value, size = 14 }: { value: number; size?: number }) => (
               <stop offset={`${fill * 100}%`} stopColor="#d1d5db" />
             </linearGradient>
           </defs>
-          <path fill={`url(#${id})`} d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          <path
+            fill={`url(#${id})`}
+            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+          />
         </svg>
       );
     })}
@@ -266,13 +275,30 @@ function Calendar({
   return (
     <div className="w-[300px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-gray-100 p-4">
       <div className="flex items-center justify-between mb-3">
-        <button type="button" aria-label="Previous month" disabled={view <= minMonth} onClick={() => go(-1)} className="w-8 h-8 rounded-full hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent">‹</button>
+        <button
+          type="button"
+          aria-label="Previous month"
+          disabled={view <= minMonth}
+          onClick={() => go(-1)}
+          className="w-8 h-8 rounded-full hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+        >
+          ‹
+        </button>
         <p className="text-sm font-bold">{view.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
-        <button type="button" aria-label="Next month" onClick={() => go(1)} className="w-8 h-8 rounded-full hover:bg-gray-100">›</button>
+        <button
+          type="button"
+          aria-label="Next month"
+          onClick={() => go(1)}
+          className="w-8 h-8 rounded-full hover:bg-gray-100"
+        >
+          ›
+        </button>
       </div>
       <div className="grid grid-cols-7 text-center text-[11px] text-gray-500 mb-1">
         {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
-          <span key={d} className="py-1">{d}</span>
+          <span key={d} className="py-1">
+            {d}
+          </span>
         ))}
       </div>
       <div className="grid grid-cols-7 gap-y-1 text-center">
@@ -288,7 +314,11 @@ function Calendar({
               disabled={disabled}
               onClick={() => onSelect(iso)}
               className={`mx-auto w-9 h-9 rounded-full text-sm transition-colors ${
-                selected ? 'text-white font-bold' : disabled ? 'text-gray-300 cursor-not-allowed line-through' : 'text-gray-900 hover:bg-gray-100'
+                selected
+                  ? 'text-white font-bold'
+                  : disabled
+                  ? 'text-gray-300 cursor-not-allowed line-through'
+                  : 'text-gray-900 hover:bg-gray-100'
               } ${iso === toISO(new Date()) && !selected ? 'ring-1 ring-gray-300' : ''}`}
               style={selected ? { backgroundColor: GOLD } : undefined}
             >
@@ -302,8 +332,109 @@ function Calendar({
 }
 
 /* ------------------------------------------------------------------ */
-/* Page                                                                */
+/* Image slider: finger swipe on mobile, mouse drag / trackpad on desktop */
 /* ------------------------------------------------------------------ */
+
+function ImageSlider({ images, alts, fallbackAlt }: { images: string[]; alts: string[]; fallbackAlt: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const drag = useRef({ active: false, startX: 0, startLeft: 0, moved: false });
+
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el || el.clientWidth === 0) return;
+    setIndex(Math.round(el.scrollLeft / el.clientWidth));
+  };
+
+  const goTo = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+  };
+
+  /* Mouse drag (desktop). Touch is handled natively by the browser. */
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el || e.pointerType !== 'mouse') return;
+    drag.current = { active: true, startX: e.clientX, startLeft: el.scrollLeft, moved: false };
+    el.style.scrollSnapType = 'none';
+    el.style.scrollBehavior = 'auto';
+    el.setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el || !drag.current.active) return;
+    const dx = e.clientX - drag.current.startX;
+    if (Math.abs(dx) > 3) drag.current.moved = true;
+    el.scrollLeft = drag.current.startLeft - dx;
+  };
+
+  const endDrag = () => {
+    const el = ref.current;
+    if (!el || !drag.current.active) return;
+    drag.current.active = false;
+    el.style.scrollSnapType = '';
+    el.style.scrollBehavior = '';
+    const target = Math.round(el.scrollLeft / el.clientWidth);
+    el.scrollTo({ left: target * el.clientWidth, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="relative rounded-2xl overflow-hidden bg-gray-200">
+      <div
+        ref={ref}
+        onScroll={onScroll}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onDragStart={(e) => e.preventDefault()}
+        className="flex overflow-x-auto snap-x snap-mandatory h-[240px] sm:h-[320px] md:h-[360px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-x-contain cursor-grab active:cursor-grabbing select-none"
+      >
+        {images.map((src, i) => (
+          <div key={src + i} className="shrink-0 w-full h-full snap-center bg-gray-200">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt={alts[i] || fallbackAlt}
+              draggable={false}
+              className="w-full h-full object-cover pointer-events-none"
+            />
+          </div>
+        ))}
+      </div>
+
+      {images.length > 1 && (
+        <>
+          <span className="absolute top-3 right-3 bg-black/60 text-white text-xs font-semibold px-2.5 py-1 rounded-full pointer-events-none">
+            {index + 1} / {images.length}
+          </span>
+          <div className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5">
+            {images.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Go to photo ${i + 1}`}
+                onClick={() => goTo(i)}
+                className="h-2 rounded-full transition-all"
+                style={{
+                  width: i === index ? 18 : 8,
+                  backgroundColor: i === index ? '#fff' : 'rgba(255,255,255,0.6)',
+                }}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Options carousel (desktop arrows)                                   */
+/* ------------------------------------------------------------------ */
+
 function OptionsCarousel({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
@@ -347,14 +478,23 @@ function OptionsCarousel({ children }: { children: React.ReactNode }) {
         ))}
       </div>
       {canPrev && (
-        <button type="button" aria-label="Previous options" onClick={() => scrollPage(-1)} className={`${arrow} -left-3`}>‹</button>
+        <button type="button" aria-label="Previous options" onClick={() => scrollPage(-1)} className={`${arrow} -left-3`}>
+          ‹
+        </button>
       )}
       {canNext && (
-        <button type="button" aria-label="Next options" onClick={() => scrollPage(1)} className={`${arrow} -right-3`}>›</button>
+        <button type="button" aria-label="Next options" onClick={() => scrollPage(1)} className={`${arrow} -right-3`}>
+          ›
+        </button>
       )}
     </div>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
+
 export default function TourDetailsPage() {
   const params = useParams();
   const slug = params?.slug as string;
@@ -376,8 +516,14 @@ export default function TourDetailsPage() {
   const [selectedOption, setSelectedOption] = useState(0);
   const [selectedTime, setSelectedTime] = useState<Record<number, string>>({});
   const [pickup, setPickup] = useState<Record<number, string>>({});
-  const [lightbox, setLightbox] = useState<number | null>(null);
+  const [formError, setFormError] = useState<FormError>(null);
   const [showFullDesc, setShowFullDesc] = useState(false);
+  const [addedModal, setAddedModal] = useState<{
+    title: string;
+    option: string;
+    total: number;
+    currency: string;
+  } | null>(null);
 
   const bookingRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
@@ -387,6 +533,7 @@ export default function TourDetailsPage() {
 
   useClickOutside(travelersWrap, useCallback(() => setTravelersOpen(false), []));
   useClickOutside(calendarWrap, useCallback(() => setCalendarOpen(false), []));
+
   /* Tour data */
   useEffect(() => {
     if (!slug) return;
@@ -423,34 +570,35 @@ export default function TourDetailsPage() {
       cancelled = true;
     };
   }, [slug]);
+
   /* Related tours */
-useEffect(() => {
-  const load = async () => {
-    try {
-      const res = await fetch('/api/packages', {
-        cache: 'no-store',
-      });
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetch('/api/packages', {
+          cache: 'no-store',
+        });
 
-      if (!res.ok) {
-        throw new Error(`Related packages API failed: ${res.status}`);
+        if (!res.ok) {
+          throw new Error(`Related packages API failed: ${res.status}`);
+        }
+
+        const json = await res.json();
+
+        if (json.success) {
+          setRelated(
+            (json.data || [])
+              .filter((p: Related) => p.slug !== slug)
+              .slice(0, 8)
+          );
+        }
+      } catch (err) {
+        console.error('Failed to fetch local related tours:', err);
       }
+    };
 
-      const json = await res.json();
-
-      if (json.success) {
-        setRelated(
-          (json.data || [])
-            .filter((p: Related) => p.slug !== slug)
-            .slice(0, 8)
-        );
-      }
-    } catch (err) {
-      console.error('Failed to fetch local related tours:', err);
-    }
-  };
-
-  load();
-}, [slug]);
+    load();
+  }, [slug]);
 
   /* Default date: tomorrow */
   useEffect(() => {
@@ -474,6 +622,7 @@ useEffect(() => {
   }, [pkg]);
 
   const currency = options[0]?.currency || DEFAULT_CURRENCY;
+
   const fromPrice = useMemo(() => {
     if (pkg?.price) return Number(pkg.price);
     const prices = options.map((o) => (o.pricingType === 'person' ? o.adult : o.unit)).filter((n) => n > 0);
@@ -506,7 +655,7 @@ useEffect(() => {
     setAvailability('idle');
   };
 
-    // Group option: har maxPax guests par 1 gaadi/group
+  // Group option: har maxPax guests par 1 gaadi/group
   const vehiclesFor = (o: OptionView) =>
     o.pricingType === 'group'
       ? Math.max(1, o.maxPax > 0 ? Math.ceil((adults + children) / o.maxPax) : 1)
@@ -527,7 +676,23 @@ useEffect(() => {
   const handleContinue = (index: number) => {
     const o = options[index];
     if (!o || !pkg) return;
+
+    // 1) Time slot check
+    if (o.times.length > 0 && !selectedTime[index]) {
+      setFormError({ index, field: 'time', msg: 'Please select a starting time.' });
+      return;
+    }
+
+    // 2) Pickup location check (required)
+    if (!(pickup[index] || '').trim()) {
+      setFormError({ index, field: 'pickup', msg: 'Pickup location is required.' });
+      return;
+    }
+
+    setFormError(null);
+
     const isPerson = o.pricingType === 'person';
+
     addToCart({
       title: pkg.title,
       packageId: pkg._id || '000000000000000000000000',
@@ -535,19 +700,26 @@ useEffect(() => {
       image: pkg.image,
       optionTitle: o.title,
       date: fromISO(date),
-      pricingType: o.pricingType as "person" | "group",
+      pricingType: o.pricingType as 'person' | 'group',
       guests: isPerson ? 0 : adults + children,
       items: isPerson ? 0 : vehiclesFor(o),
       adults,
       children,
       infants,
       timeSlot: selectedTime[index] || o.times[0],
-      pickupLocation: pickup[index] || '',
+      pickupLocation: pickup[index].trim(),
       transferType: o.raw?.transferType,
       extraServices: [],
       totalPrice: Number(totalFor(o)),
     });
-    router.push('/cart');
+
+    // No redirect here. Show confirmation only.
+    setAddedModal({
+      title: pkg.title,
+      option: o.title,
+      total: totalFor(o),
+      currency: o.currency,
+    });
   };
 
   const scrollToBooking = () => bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -577,7 +749,11 @@ useEffect(() => {
       <main className="max-w-6xl mx-auto px-4 py-24 text-center">
         <h1 className="text-2xl font-bold">We couldn’t find this tour</h1>
         <p className="text-gray-600 mt-2">The link may be old or the tour is no longer available.</p>
-        <Link href="/" className="inline-block mt-6 px-6 py-2.5 rounded-full text-white text-sm font-bold" style={{ backgroundColor: GOLD }}>
+        <Link
+          href="/"
+          className="inline-block mt-6 px-6 py-2.5 rounded-full text-white text-sm font-bold"
+          style={{ backgroundColor: GOLD }}
+        >
           Back to home
         </Link>
       </main>
@@ -585,29 +761,33 @@ useEffect(() => {
   }
 
   /* ---------------- derived page data ---------------- */
-  const galleryRaw: any[] = Array.isArray(pkg.gallery) && pkg.gallery.length ? pkg.gallery : pkg.image ? [pkg.image] : [];
-  //const gallery = galleryRaw.map((g) => imageSrc(typeof g === 'string' ? g : g?.url || g?.src)).filter(Boolean);
-  
+  const galleryRaw: any[] =
+    Array.isArray(pkg.gallery) && pkg.gallery.length ? pkg.gallery : pkg.image ? [pkg.image] : [];
+
   const gallery = (galleryRaw || [])
-  .map((g: any) =>
-    imageSrc(typeof g === 'string' ? g : g?.url || g?.src)
-  )
-  .filter((url: string) => Boolean(url));
+    .map((g: any) => imageSrc(typeof g === 'string' ? g : g?.url || g?.src))
+    .filter((url: string) => Boolean(url));
+
   const alts: string[] = Array.isArray(pkg.galleryAlts) ? pkg.galleryAlts : [];
 
   const features: { icon?: string; title: string; description?: string }[] =
     Array.isArray(pkg.features) && pkg.features.length > 0
       ? pkg.features
-      : [
+      : ([
           pkg.duration ? { icon: '⏰', title: 'Experience Duration:', description: pkg.duration } : null,
           { icon: '🚗', title: 'Transportation:', description: 'With Pickup and Drop-off' },
-        ].filter(Boolean) as any;
+        ].filter(Boolean) as any);
 
   const itineraryIsList = Array.isArray(pkg.itinerary) && pkg.itinerary.length > 0;
   const hasItinerary = itineraryIsList || (typeof pkg.itinerary === 'string' && pkg.itinerary.trim());
 
   const mp = pkg.meetingPoint || pkg.location;
-  const meeting = typeof mp === 'string' ? { name: mp, address: mp } : mp ? { name: mp.name || mp.address, address: mp.address || mp.name } : null;
+  const meeting =
+    typeof mp === 'string'
+      ? { name: mp, address: mp }
+      : mp
+      ? { name: mp.name || mp.address, address: mp.address || mp.name }
+      : null;
   const mapQuery = meeting ? encodeURIComponent(meeting.address || '') : '';
 
   const descHtml = toHtml(pkg.description);
@@ -633,7 +813,9 @@ useEffect(() => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-24 lg:pb-20">
           {/* Breadcrumb */}
           <nav className="text-xs text-gray-500 py-4 flex gap-2 flex-wrap" aria-label="Breadcrumb">
-            <Link href="/" className="hover:underline">Home</Link>
+            <Link href="/" className="hover:underline">
+              Home
+            </Link>
             <span>/</span>
             <span className="text-gray-700 line-clamp-1">{pkg.title}</span>
           </nav>
@@ -644,44 +826,42 @@ useEffect(() => {
               <span className="flex items-center gap-1.5">
                 <Stars value={rating} />
                 <b>{rating}</b>
-                {reviewCount > 0 && <a href="#reviews" className="underline text-gray-700">{reviewCount} reviews</a>}
+                {reviewCount > 0 && (
+                  <a href="#reviews" className="underline text-gray-700">
+                    {reviewCount} reviews
+                  </a>
+                )}
               </span>
             )}
             <span className="text-gray-500 text-xs">Activity provider: Desert Smart Tourism</span>
             <button
               type="button"
               className="sm:ml-auto flex items-center gap-1.5 text-sm font-semibold hover:underline"
-              onClick={() => navigator.share?.({ title: pkg.title, url: window.location.href }).catch(() => {})}
+              onClick={() =>
+                navigator.share?.({ title: pkg.title, url: window.location.href }).catch(() => {})
+              }
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8.7 10.7l6.6-3.4m0 9.4l-6.6-3.4M21 5a3 3 0 11-6 0 3 3 0 016 0zM9 12a3 3 0 11-6 0 3 3 0 016 0zm12 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M8.7 10.7l6.6-3.4m0 9.4l-6.6-3.4M21 5a3 3 0 11-6 0 3 3 0 016 0zM9 12a3 3 0 11-6 0 3 3 0 016 0zm12 7a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
               Share
             </button>
           </div>
 
           {/* gallery → booking card → rest (card sits right of everything on desktop) */}
           <div className="mt-5 grid lg:grid-cols-[1fr_300px] gap-x-8 gap-y-6 items-start">
-            {/* Gallery */}
+            {/* Gallery: swipe on mobile, drag on desktop */}
             <div className="min-w-0 lg:col-start-1 lg:row-start-1">
               {gallery.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 grid-rows-2 gap-2 h-[220px] sm:h-[320px] md:h-[360px] rounded-2xl overflow-hidden">
-                  {gallery.slice(0, 5).map((src, i) => (
-                    <button
-                      key={src + i}
-                      type="button"
-                      onClick={() => setLightbox(i)}
-                      className={`relative overflow-hidden bg-gray-200 ${i === 0 ? 'col-span-2 row-span-2' : 'hidden md:block'}`}
-                      aria-label={`Open photo ${i + 1}`}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={src} alt={alts[i] || pkg.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                      {i === 4 && gallery.length > 5 && (
-                        <span className="absolute bottom-3 right-3 bg-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow">View all</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
+                <ImageSlider images={gallery} alts={alts} fallbackAlt={pkg.title} />
               ) : (
-                <div className="h-[260px] rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 text-sm">Photos coming soon</div>
+                <div className="h-[260px] rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
+                  Photos coming soon
+                </div>
               )}
             </div>
 
@@ -692,11 +872,14 @@ useEffect(() => {
                   <p className="text-xs text-gray-500">
                     From
                     {pkg.oldPrice && Number(pkg.oldPrice) > fromPrice ? (
-                      <span className="line-through ml-1">{currency} {money(Number(pkg.oldPrice))}</span>
+                      <span className="line-through ml-1">
+                        {currency} {money(Number(pkg.oldPrice))}
+                      </span>
                     ) : null}
                   </p>
                   <p className="text-xl font-bold" style={{ color: PRICE_RED }}>
-                    {currency} {money(fromPrice)} <span className="text-xs font-normal text-gray-600">per person</span>
+                    {currency} {money(fromPrice)}{' '}
+                    <span className="text-xs font-normal text-gray-600">per person</span>
                   </p>
 
                   {/* Travelers */}
@@ -718,23 +901,47 @@ useEffect(() => {
                     {travelersOpen && (
                       <div className="absolute z-30 left-0 right-0 min-w-[270px] mt-2 bg-white rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.18)] border border-gray-100 px-5 pt-3 pb-5">
                         {travelerRows.map((r, idx) => (
-                          <div key={r.label} className={`flex items-center justify-between py-3 ${idx < travelerRows.length - 1 ? 'border-b border-gray-100' : ''}`}>
+                          <div
+                            key={r.label}
+                            className={`flex items-center justify-between py-3 ${
+                              idx < travelerRows.length - 1 ? 'border-b border-gray-100' : ''
+                            }`}
+                          >
                             <div>
-                              <p className="text-sm font-bold" style={{ color: NAVY }}>{r.label}</p>
+                              <p className="text-sm font-bold" style={{ color: NAVY }}>
+                                {r.label}
+                              </p>
                               <p className="text-xs text-gray-500 mt-0.5">({r.sub})</p>
                             </div>
                             <div className="flex items-center gap-2.5">
-                              <button type="button" aria-label={`Remove ${r.label}`} disabled={r.v <= r.min} onClick={() => r.set(Math.max(r.min, r.v - 1))} className="disabled:opacity-30">
+                              <button
+                                type="button"
+                                aria-label={`Remove ${r.label}`}
+                                disabled={r.v <= r.min}
+                                onClick={() => r.set(Math.max(r.min, r.v - 1))}
+                                className="disabled:opacity-30"
+                              >
                                 <CircleIcon />
                               </button>
-                              <span className="w-10 h-10 border border-gray-200 rounded flex items-center justify-center text-sm font-medium">{r.v}</span>
-                              <button type="button" aria-label={`Add ${r.label}`} onClick={() => r.set(Math.min(20, r.v + 1))}>
+                              <span className="w-10 h-10 border border-gray-200 rounded flex items-center justify-center text-sm font-medium">
+                                {r.v}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`Add ${r.label}`}
+                                onClick={() => r.set(Math.min(20, r.v + 1))}
+                              >
                                 <CircleIcon plus />
                               </button>
                             </div>
                           </div>
                         ))}
-                        <button type="button" onClick={() => setTravelersOpen(false)} className="mt-4 w-full py-3 rounded-full text-white text-sm font-bold hover:opacity-90" style={{ backgroundColor: GOLD }}>
+                        <button
+                          type="button"
+                          onClick={() => setTravelersOpen(false)}
+                          className="mt-4 w-full py-3 rounded-full text-white text-sm font-bold hover:opacity-90"
+                          style={{ backgroundColor: GOLD }}
+                        >
                           Continue
                         </button>
                       </div>
@@ -786,8 +993,13 @@ useEffect(() => {
 
                   <ul className="mt-5 space-y-3 text-xs text-gray-700">
                     <li className="flex gap-2.5">
-                      <span className="shrink-0" style={{ color: GREEN }}><Icon name="cancel" /></span>
-                      <span><b className="block text-gray-900">Reserve now &amp; pay later</b>Keep your travel plans flexible — book your spot and pay nothing today</span>
+                      <span className="shrink-0" style={{ color: GREEN }}>
+                        <Icon name="cancel" />
+                      </span>
+                      <span>
+                        <b className="block text-gray-900">Reserve now &amp; pay later</b>
+                        Keep your travel plans flexible — book your spot and pay nothing today
+                      </span>
                     </li>
                   </ul>
                 </div>
@@ -798,135 +1010,201 @@ useEffect(() => {
             <div className="min-w-0 lg:col-start-1 lg:row-start-2">
               {availability === 'unavailable' && (
                 <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                  This tour is not available on {longDate(date)}. Choose a different date from the calendar and check again.
+                  This tour is not available on {longDate(date)}. Choose a different date from the calendar and
+                  check again.
                 </div>
               )}
 
               {availability === 'available' && (
-  <div ref={optionsRef} className="scroll-mt-28">
-    <h2 className="text-lg font-bold mb-4">
-      Choose from {options.length} available option{options.length > 1 ? 's' : ''}
-    </h2>
-    <OptionsCarousel>
-      {options.map((o, i) => {
-        const active = i === selectedOption;
-        const time = selectedTime[i] || o.times[0];
-        const total = totalFor(o);
-        const isPerson = o.pricingType === 'person';
-        return (
-          <div
-            key={o.key}
-            onClick={() => setSelectedOption(i)}
-            className="w-full rounded-xl border-2 p-4 flex flex-col cursor-pointer transition-colors bg-white"
-            style={{ borderColor: active ? BLUE : '#e5e7eb' }}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="font-bold text-sm leading-snug">{o.title}</h3>
-              <span
-                className="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 text-white"
-                style={active ? { backgroundColor: GOLD, borderColor: GOLD } : { borderColor: '#d1d5db' }}
-              >
-                {active && <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
-              </span>
-            </div>
+                <div ref={optionsRef} className="scroll-mt-28">
+                  <h2 className="text-lg font-bold mb-4">
+                    Choose from {options.length} available option{options.length > 1 ? 's' : ''}
+                  </h2>
+                  <OptionsCarousel>
+                    {options.map((o, i) => {
+                      const active = i === selectedOption;
+                      const time = selectedTime[i] || o.times[0];
+                      const total = totalFor(o);
+                      const isPerson = o.pricingType === 'person';
+                      const errorHere = formError && formError.index === i ? formError : null;
+                      const pickupMissing = errorHere?.field === 'pickup';
 
-            {o.description && <p className="text-xs text-gray-600 mt-3 leading-relaxed">{o.description}</p>}
+                      return (
+                        <div
+                          key={o.key}
+                          onClick={() => setSelectedOption(i)}
+                          className="w-full rounded-xl border-2 p-4 flex flex-col cursor-pointer transition-colors bg-white"
+                          style={{ borderColor: active ? BLUE : '#e5e7eb' }}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <h3 className="font-bold text-sm leading-snug">{o.title}</h3>
+                            <span
+                              className="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 text-white"
+                              style={
+                                active
+                                  ? { backgroundColor: GOLD, borderColor: GOLD }
+                                  : { borderColor: '#d1d5db' }
+                              }
+                            >
+                              {active && (
+                                <svg
+                                  className="w-3 h-3"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth={3}
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                              )}
+                            </span>
+                          </div>
 
-            <ul className="mt-4 space-y-2 text-xs text-gray-700">
-              {o.duration && (
-                <li className="flex items-center gap-2"><Icon name="clock" className="w-4 h-4" /> Duration: {o.duration}</li>
-              )}
-              {o.features.map((f) => (
-                <li key={f.label} className="flex items-center gap-2"><Icon name={f.icon} className="w-4 h-4" /> {f.label}</li>
-              ))}
-              {o.penalty && (
-                <li className="flex items-start gap-2"><Icon name="cancel" className="w-4 h-4 shrink-0 mt-0.5" /> {o.penalty}</li>
-              )}
-            </ul>
+                          {o.description && (
+                            <p className="text-xs text-gray-600 mt-3 leading-relaxed">{o.description}</p>
+                          )}
 
-            {o.times.length > 0 && (
-              <div className="mt-5">
-                <p className="text-xs font-semibold">Select a starting time</p>
-                <p className="text-xs text-gray-500 mt-1">{longDate(date)}</p>
-                <div className="flex gap-2 mt-2 flex-wrap">
-                  {o.times.map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedOption(i);
-                        setSelectedTime((s) => ({ ...s, [i]: t }));
-                      }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${time === t ? 'text-white' : 'border-gray-300 text-gray-800 hover:border-gray-500'}`}
-                      style={time === t ? { backgroundColor: GOLD, borderColor: GOLD } : undefined}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+                          <ul className="mt-4 space-y-2 text-xs text-gray-700">
+                            {o.duration && (
+                              <li className="flex items-center gap-2">
+                                <Icon name="clock" className="w-4 h-4" /> Duration: {o.duration}
+                              </li>
+                            )}
+                            {o.features.map((f) => (
+                              <li key={f.label} className="flex items-center gap-2">
+                                <Icon name={f.icon} className="w-4 h-4" /> {f.label}
+                              </li>
+                            ))}
+                            {o.penalty && (
+                              <li className="flex items-start gap-2">
+                                <Icon name="cancel" className="w-4 h-4 shrink-0 mt-0.5" /> {o.penalty}
+                              </li>
+                            )}
+                          </ul>
 
-            {active && (
-              <input
-                type="text"
-                value={pickup[i] || ''}
-                onClick={(e) => e.stopPropagation()}
-                onChange={(e) => setPickup((s) => ({ ...s, [i]: e.target.value }))}
-                placeholder="Pickup location (hotel name, optional)"
-                className="mt-4 w-full border border-gray-300 rounded-lg px-3 py-2 text-xs outline-none focus:border-gray-500"
-              />
-            )}
+                          {o.times.length > 0 && (
+                            <div className="mt-5">
+                              <p className="text-xs font-semibold">Select a starting time</p>
+                              <p className="text-xs text-gray-500 mt-1">{longDate(date)}</p>
+                              <div className="flex gap-2 mt-2 flex-wrap">
+                                {o.times.map((t) => (
+                                  <button
+                                    key={t}
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedOption(i);
+                                      setSelectedTime((s) => ({ ...s, [i]: t }));
+                                      if (formError?.index === i && formError.field === 'time') setFormError(null);
+                                    }}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                                      time === t ? 'text-white' : 'border-gray-300 text-gray-800 hover:border-gray-500'
+                                    }`}
+                                    style={time === t ? { backgroundColor: GOLD, borderColor: GOLD } : undefined}
+                                  >
+                                    {t}
+                                  </button>
+                                ))}
+                              </div>
+                              {errorHere?.field === 'time' && !selectedTime[i] && (
+                                <p className="text-xs font-semibold mt-2" style={{ color: PRICE_RED }}>
+                                  {errorHere.msg}
+                                </p>
+                              )}
+                            </div>
+                          )}
 
-            <div className="mt-auto pt-5">
-              <span className="text-xl font-bold">{o.currency} {money(total)}</span>
-              <div className="text-[11px] text-gray-500 mt-1 leading-relaxed">
-                {isPerson ? (
-                  <>
-                    <p>{adults} Adult × {money(o.adult)}</p>
-                    {children > 0 && <p>{children} Child × {money(o.child)}</p>}
-                    {infants > 0 && <p>{infants} Infant × {money(o.infant)}</p>}
-                  </>
-                ) : (
+                          {active && (
+                            <div className="mt-4">
+                              <input
+                                type="text"
+                                value={pickup[i] || ''}
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={(e) => {
+                                  setPickup((s) => ({ ...s, [i]: e.target.value }));
+                                  if (formError?.index === i && formError.field === 'pickup') setFormError(null);
+                                }}
+                                placeholder="Pickup location (hotel name) *"
+                                aria-invalid={pickupMissing}
+                                className={`w-full border rounded-lg px-3 py-2 text-xs outline-none focus:border-gray-500 ${
+                                  pickupMissing ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                }`}
+                              />
+                              {pickupMissing && (
+                                <p className="text-xs font-semibold mt-1.5" style={{ color: PRICE_RED }}>
+                                  {errorHere?.msg}
+                                </p>
+                              )}
+                            </div>
+                          )}
+
+                          <div className="mt-auto pt-5">
+                            <span className="text-xl font-bold">
+                              {o.currency} {money(total)}
+                            </span>
+                            <div className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                              {isPerson ? (
                                 <>
-                                  <p>{vehiclesFor(o)} × {money(o.unit)} (per group)</p>
-                                  <p>{adults + children} guest{adults + children > 1 ? 's' : ''}{o.maxPax > 0 ? `, max ${o.maxPax} per group` : ''}</p>
+                                  <p>
+                                    {adults} Adult × {money(o.adult)}
+                                  </p>
+                                  {children > 0 && (
+                                    <p>
+                                      {children} Child × {money(o.child)}
+                                    </p>
+                                  )}
+                                  {infants > 0 && (
+                                    <p>
+                                      {infants} Infant × {money(o.infant)}
+                                    </p>
+                                  )}
+                                </>
+                              ) : (
+                                <>
+                                  <p>
+                                    {vehiclesFor(o)} × {money(o.unit)} (per group)
+                                  </p>
+                                  <p>
+                                    {adults + children} guest{adults + children > 1 ? 's' : ''}
+                                    {o.maxPax > 0 ? `, max ${o.maxPax} per group` : ''}
+                                  </p>
                                 </>
                               )}
-              </div>
-              <p className="text-[11px] text-gray-400">All taxes and fees included</p>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedOption(i);
-                  handleContinue(i);
-                }}
-                className={`mt-3 w-full py-2.5 rounded-full text-sm font-bold transition ${active ? 'text-white hover:opacity-90' : 'border bg-white'}`}
-                style={active ? { backgroundColor: GOLD } : { borderColor: GOLD, color: GOLD_DARK }}
-                onMouseEnter={(e) => {
-                  if (!active) {
-                    e.currentTarget.style.backgroundColor = GOLD;
-                    e.currentTarget.style.color = '#fff';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!active) {
-                    e.currentTarget.style.backgroundColor = '';
-                    e.currentTarget.style.color = GOLD_DARK;
-                  }
-                }}
-              >
-                {active ? 'Continue' : 'Select'}
-              </button>
-            </div>
-          </div>
-        );
-      })}
-    </OptionsCarousel>
-  </div>
-)}
+                            </div>
+                            <p className="text-[11px] text-gray-400">All taxes and fees included</p>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedOption(i);
+                                handleContinue(i);
+                              }}
+                              className={`mt-3 w-full py-2.5 rounded-full text-sm font-bold transition ${
+                                active ? 'text-white hover:opacity-90' : 'border bg-white'
+                              }`}
+                              style={active ? { backgroundColor: GOLD } : { borderColor: GOLD, color: GOLD_DARK }}
+                              onMouseEnter={(e) => {
+                                if (!active) {
+                                  e.currentTarget.style.backgroundColor = GOLD;
+                                  e.currentTarget.style.color = '#fff';
+                                }
+                              }}
+                              onMouseLeave={(e) => {
+                                if (!active) {
+                                  e.currentTarget.style.backgroundColor = '';
+                                  e.currentTarget.style.color = GOLD_DARK;
+                                }
+                              }}
+                            >
+                              {active ? 'Continue' : 'Select'}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </OptionsCarousel>
+                </div>
+              )}
 
               {intro && <p className="mt-8 text-sm text-gray-700 leading-relaxed">{intro}</p>}
 
@@ -940,7 +1218,9 @@ useEffect(() => {
                       </span>
                       <div>
                         <p className="text-sm font-semibold">{f.title}</p>
-                        {f.description && <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{f.description}</p>}
+                        {f.description && (
+                          <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{f.description}</p>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -950,12 +1230,24 @@ useEffect(() => {
               {/* Ask a question */}
               <div className="mt-8 rounded-xl border border-gray-200 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex items-center gap-3 sm:w-52 shrink-0">
-                  <span className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center font-bold">?</span>
+                  <span className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center font-bold">
+                    ?
+                  </span>
                   <p className="text-sm font-semibold leading-tight">Got a question about this activity?</p>
                 </div>
-                <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-between border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-500 hover:border-gray-500">
+                <a
+                  href={WHATSAPP}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 flex items-center justify-between border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-500 hover:border-gray-500"
+                >
                   Ask our team on WhatsApp
-                  <span className="w-7 h-7 rounded-full text-white flex items-center justify-center" style={{ backgroundColor: GOLD }}>↑</span>
+                  <span
+                    className="w-7 h-7 rounded-full text-white flex items-center justify-center"
+                    style={{ backgroundColor: GOLD }}
+                  >
+                    ↑
+                  </span>
                 </a>
               </div>
 
@@ -967,9 +1259,16 @@ useEffect(() => {
 
               {descHtml && (
                 <SectionRow title="Full description">
-                  <Rich content={pkg.description} className={showFullDesc || !descLong ? '' : 'line-clamp-4'} />
+                  <Rich
+                    content={pkg.description}
+                    className={showFullDesc || !descLong ? '' : 'line-clamp-4'}
+                  />
                   {descLong && (
-                    <button type="button" onClick={() => setShowFullDesc((v) => !v)} className="mt-3 text-sm font-semibold underline">
+                    <button
+                      type="button"
+                      onClick={() => setShowFullDesc((v) => !v)}
+                      className="mt-3 text-sm font-semibold underline"
+                    >
                       {showFullDesc ? 'See less' : 'See more'}
                     </button>
                   )}
@@ -980,7 +1279,11 @@ useEffect(() => {
                 <SectionRow title="Itinerary">
                   {itineraryIsList ? (
                     <ol className="relative pl-10 space-y-8">
-                      <span className="absolute left-[15px] top-4 bottom-4 w-1 rounded" style={{ backgroundColor: ROUTE }} aria-hidden="true" />
+                      <span
+                        className="absolute left-[15px] top-4 bottom-4 w-1 rounded"
+                        style={{ backgroundColor: ROUTE }}
+                        aria-hidden="true"
+                      />
                       {pkg.itinerary.map((item: any, idx: number) => (
                         <li key={idx} className="relative">
                           <span
@@ -989,9 +1292,13 @@ useEffect(() => {
                           >
                             {item?.day || idx + 1}
                           </span>
-                          <p className="text-sm font-semibold break-words">{typeof item === 'string' ? item : item.title}</p>
+                          <p className="text-sm font-semibold break-words">
+                            {typeof item === 'string' ? item : item.title}
+                          </p>
                           {item?.description && (
-                            <p className="text-sm text-gray-600 mt-1 leading-relaxed whitespace-pre-line break-words">{item.description}</p>
+                            <p className="text-sm text-gray-600 mt-1 leading-relaxed whitespace-pre-line break-words">
+                              {item.description}
+                            </p>
                           )}
                         </li>
                       ))}
@@ -1014,11 +1321,21 @@ useEffect(() => {
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="text-sm">
                       <p className="font-semibold">{meeting.name}</p>
-                      <a className="inline-block mt-4 font-semibold underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}>
+                      <a
+                        className="inline-block mt-4 font-semibold underline"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+                      >
                         View details
                       </a>
                     </div>
-                    <iframe title="Meeting point" className="w-full h-48 rounded-xl border-0" loading="lazy" src={`https://maps.google.com/maps?q=${mapQuery}&z=14&output=embed`} />
+                    <iframe
+                      title="Meeting point"
+                      className="w-full h-48 rounded-xl border-0"
+                      loading="lazy"
+                      src={`https://maps.google.com/maps?q=${mapQuery}&z=14&output=embed`}
+                    />
                   </div>
                 </SectionRow>
               )}
@@ -1036,29 +1353,46 @@ useEffect(() => {
             <section className="mt-14">
               <h2 className="text-xl font-bold mb-5">You might also like…</h2>
               <div className="relative">
-                <div ref={carouselRef} className="flex gap-4 overflow-x-auto snap-x pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div
+                  ref={carouselRef}
+                  className="flex gap-4 overflow-x-auto snap-x pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
                   {related.map((p) => (
-                    <Link key={p._id} href={p.slug ? `/tour-details/${p.slug}` : '#'} className="snap-start shrink-0 w-[250px] group">
+                    <Link
+                      key={p._id}
+                      href={p.slug ? `/tour-details/${p.slug}` : '#'}
+                      className="snap-start shrink-0 w-[250px] group"
+                    >
                       <div className="relative h-44 rounded-xl overflow-hidden bg-gray-200">
                         {p.image && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-  src={imageSrc(p.image)}
-  alt={p.title || 'Tour image'}
-  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-/>
+                            src={imageSrc(p.image)}
+                            alt={p.title || 'Tour image'}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
                         )}
                       </div>
                       {p.location && <p className="mt-3 text-[10px] text-gray-500">{p.location}</p>}
                       <h3 className="text-sm font-bold leading-snug line-clamp-2 mt-0.5">{p.title}</h3>
                       {p.duration && <p className="text-xs text-gray-500 mt-1">{p.duration}</p>}
                       {p.price ? (
-                        <p className="text-xs text-gray-500 mt-2 text-right">From <b className="text-gray-900 text-sm">{currency} {p.price}</b></p>
+                        <p className="text-xs text-gray-500 mt-2 text-right">
+                          From{' '}
+                          <b className="text-gray-900 text-sm">
+                            {currency} {p.price}
+                          </b>
+                        </p>
                       ) : null}
                     </Link>
                   ))}
                 </div>
-                <button type="button" aria-label="Next" onClick={() => carouselRef.current?.scrollBy({ left: 270, behavior: 'smooth' })} className="hidden md:flex absolute right-0 top-20 w-9 h-9 rounded-full bg-white border border-gray-200 shadow items-center justify-center">
+                <button
+                  type="button"
+                  aria-label="Next"
+                  onClick={() => carouselRef.current?.scrollBy({ left: 270, behavior: 'smooth' })}
+                  className="hidden md:flex absolute right-0 top-20 w-9 h-9 rounded-full bg-white border border-gray-200 shadow items-center justify-center"
+                >
                   ›
                 </button>
               </div>
@@ -1078,23 +1412,70 @@ useEffect(() => {
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between">
         <div>
           <p className="text-[11px] text-gray-500">From</p>
-          <p className="font-bold" style={{ color: PRICE_RED }}>{currency} {money(fromPrice)}</p>
+          <p className="font-bold" style={{ color: PRICE_RED }}>
+            {currency} {money(fromPrice)}
+          </p>
         </div>
-        <button type="button" onClick={scrollToBooking} className="px-6 py-2.5 rounded-full text-white text-sm font-bold" style={{ backgroundColor: GOLD }}>
+        <button
+          type="button"
+          onClick={scrollToBooking}
+          className="px-6 py-2.5 rounded-full text-white text-sm font-bold"
+          style={{ backgroundColor: GOLD }}
+        >
           Select date &amp; travelers
         </button>
       </div>
 
       <Footer />
 
-      {/* Lightbox */}
-      {lightbox !== null && gallery.length > 0 && (
-        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4" role="dialog" aria-modal="true" onClick={() => setLightbox(null)}>
-          <button type="button" aria-label="Close" className="absolute top-4 right-5 text-white text-3xl" onClick={() => setLightbox(null)}>×</button>
-          <button type="button" aria-label="Previous photo" className="absolute left-4 text-white text-4xl" onClick={(e) => { e.stopPropagation(); setLightbox((lightbox - 1 + gallery.length) % gallery.length); }}>‹</button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={gallery[lightbox]} alt={alts[lightbox] || ''} className="max-h-[85vh] max-w-full rounded-lg" onClick={(e) => e.stopPropagation()} />
-          <button type="button" aria-label="Next photo" className="absolute right-4 text-white text-4xl" onClick={(e) => { e.stopPropagation(); setLightbox((lightbox + 1) % gallery.length); }}>›</button>
+      {/* Added to cart confirmation */}
+      {addedModal && (
+        <div
+          className="fixed inset-0 z-[110] bg-black/50 flex items-center justify-center p-4"
+          onClick={() => setAddedModal(null)}
+        >
+          <div
+            className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl text-center"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-white"
+              style={{ backgroundColor: GREEN }}
+            >
+              <Icon name="check" className="w-6 h-6" />
+            </div>
+
+            <h3 className="mt-4 font-bold text-lg">Added to cart</h3>
+            <p className="mt-1 text-sm font-semibold text-gray-900">{addedModal.title}</p>
+            <p className="text-xs text-gray-500">{addedModal.option}</p>
+            <p className="mt-3 font-bold" style={{ color: PRICE_RED }}>
+              {addedModal.currency} {money(addedModal.total)}
+            </p>
+
+            <div className="mt-6 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAddedModal(null);
+                  router.push('/cart');
+                }}
+                className="w-full py-3 rounded-full text-white text-sm font-bold hover:opacity-90"
+                style={{ backgroundColor: GOLD }}
+              >
+                Go to cart &amp; checkout
+              </button>
+              <button
+                type="button"
+                onClick={() => setAddedModal(null)}
+                className="w-full py-3 rounded-full border text-sm font-bold hover:bg-gray-50"
+                style={{ borderColor: GOLD, color: GOLD_DARK }}
+              >
+                Continue shopping
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
