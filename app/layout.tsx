@@ -16,8 +16,8 @@ const volkhov = Volkhov({
 });
 
 export const metadata: Metadata = {
-  title: "Desert Safari Deals in Dubai | Desert Smart Tourism",
-  description: "Book Dubai desert safari deals, including morning and evening desert safari with dinner, premium safari packages for a luxury experience ||  Desert Smart Tourism",
+  title: "Desert Safari Deals in Dubai | Vantra Travel & Tourism",
+  description: "Book Dubai desert safari deals, including morning and evening desert safari with dinner, premium safari packages for a luxury experience ||  Vantra Travel & Tourism",
   keywords: [
     "desert safari deals",
     "morning desert safari dubai",
@@ -52,11 +52,11 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "LocalBusiness",
-              "name": "Desert Smart Tourism",
-              "image": "https://vantratours-swart.vercel.app/_next/image?url=%2Fimages%2Flogo.webp&w=256&q=75",
+              "name": "Vantra Travel & Tourism",
+              "image": "https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//_next/image?url=%2Fimages%2Flogo.webp&w=256&q=75",
               "@id": "",
-              "url": "https://vantratours-swart.vercel.app",
-              "telephone": "+971 50 877 8139",
+              "url": "https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io/",
+              "telephone": "+971569578414",
               "priceRange": "140-2200 AED",
               "address": {
                 "@type": "PostalAddress",
@@ -88,11 +88,28 @@ export default function RootLayout({
                 "https://www.facebook.com/dsmartourism",
                 "https://www.youtube.com/@desertsmarttourismllc",
                 "https://www.instagram.com/dsmarttourism",
-                "https://vantratours-swart.vercel.app/"
+                "https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//"
               ]
             })
           }}
         />
+        <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '627973856267616');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=627973856267616&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
       
         {/* Google Tag Manager */}
         <Script

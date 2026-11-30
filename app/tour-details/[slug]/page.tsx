@@ -21,7 +21,7 @@ const GREEN = '#1a9b55';
 const PRICE_RED = '#d92d20';
 
 const DEFAULT_CURRENCY = 'AED';
-const WHATSAPP = 'https://wa.me/971508778139';
+const WHATSAPP = 'https://wa.me/971569578414';
 
 const imageSrc = (img?: string | null): string => {
   if (!img) return '';
@@ -833,7 +833,7 @@ export default function TourDetailsPage() {
                 )}
               </span>
             )}
-            <span className="text-gray-500 text-xs">Activity provider: Desert Smart Tourism</span>
+            <span className="text-gray-500 text-xs">Activity provider: Vantra Travel & Tourism</span>
             <button
               type="button"
               className="sm:ml-auto flex items-center gap-1.5 text-sm font-semibold hover:underline"

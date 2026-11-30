@@ -8,7 +8,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   
   try {
-    const res = await fetch(`https://vantratours-swart.vercel.app/api/packages?slug=${slug}`);
+    const res = await fetch(`https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//api/packages?slug=${slug}`);
     if (!res.ok) throw new Error('Failed to fetch');
     const json = await res.json();
     
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       const cleanDescription = activeData.metaDescription || activeData.description?.replace(/<[^>]*>?/gm, '').substring(0, 160);
       
       return {
-        title: activeData.metaTitle || `${activeData.title} | Desert Smart Tourism`,
+        title: activeData.metaTitle || `${activeData.title} | Vantra Travel & Tourism`,
         description: cleanDescription,
         keywords: activeData.metaKeywords || '',
         openGraph: {
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: 'Tour Details | Desert Smart Tourism',
+    title: 'Tour Details | Vantra Travel & Tourism',
   };
 }
 

@@ -1,5 +1,5 @@
 const BASE_URL =
-  process.env.NEXT_PUBLIC_BASE_URL || "https://vantratours-swart.vercel.app";
+  process.env.NEXT_PUBLIC_BASE_URL || "https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io/";
 
 export default async function sitemap() {
   // ─── Static Pages ───────────────────────────────────────────────────────────

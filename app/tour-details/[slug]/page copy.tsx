@@ -20,9 +20,9 @@ const ROUTE = '#f4553a';
 const GREEN = '#1a9b55';
 const PRICE_RED = '#d92d20';
 
-const API_HOST = 'https://vantratours-swart.vercel.app';
+const API_HOST = 'https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io/';
 const DEFAULT_CURRENCY = 'AED';
-const WHATSAPP = 'https://wa.me/971508778139';
+const WHATSAPP = 'https://wa.me/971569578414';
 
 const imageSrc = (img?: string) => (img && img.startsWith('/api/') ? `${API_HOST}${img}` : img || '');
 
@@ -604,7 +604,7 @@ export default function TourDetailsPage() {
                 {reviewCount > 0 && <a href="#reviews" className="underline text-gray-700">{reviewCount} reviews</a>}
               </span>
             )}
-            <span className="text-gray-500 text-xs">Activity provider: Desert Smart Tourism</span>
+            <span className="text-gray-500 text-xs">Activity provider: Vantra Travel & Tourism</span>
             <button
               type="button"
               className="sm:ml-auto flex items-center gap-1.5 text-sm font-semibold hover:underline"

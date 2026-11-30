@@ -23,7 +23,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
   return (
     <div className={`relative ${sizeClasses[size]} rounded-2xl overflow-hidden group cursor-pointer`}>
       <Image
-        src={image?.startsWith('/api/') ? `https://vantratours-swart.vercel.app${image}` : image}
+        src={image?.startsWith('/api/') ? `https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io/${image}` : image}
         alt={title}
         fill
         className="object-cover transition-transform duration-500 group-hover:scale-110"

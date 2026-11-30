@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const cleanDescription = pkg.metaDescription || pkg.description?.replace(/<[^>]*>?/gm, '').substring(0, 160);
 
   return {
-    title: pkg.metaTitle || `${pkg.title} | Desert Smart Tourism`,
+    title: pkg.metaTitle || `${pkg.title} | Vantra Travel & Tourism`,
     description: cleanDescription,
     keywords: pkg.metaKeywords || '',
     openGraph: {
@@ -55,7 +55,7 @@ export default async function PackageDetailsPage({ params }: { params: Promise<{
       {/* Hero Section */}
       <div className="relative h-[60vh] w-full">
          <Image 
-            src={pkg.image?.startsWith('/api/') ? `https://vantratours-swart.vercel.app${pkg.image}` : pkg.image} 
+            src={pkg.image?.startsWith('/api/') ? `https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io/${pkg.image}` : pkg.image} 
             alt={pkg.title} 
             fill 
             className="object-cover"

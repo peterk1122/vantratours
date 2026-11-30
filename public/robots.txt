@@ -19,4 +19,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://vantratours-swart.vercel.app/sitemap_index.xml
+Sitemap: https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//sitemap_index.xml

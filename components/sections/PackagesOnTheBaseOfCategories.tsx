@@ -135,8 +135,8 @@ const secondCategoryPackageOrder = [
     const fetchData = async () => {
       try {
         const [categoriesRes, packagesRes] = await Promise.all([
-          fetch(`https://vantratours-swart.vercel.app/api/categories`),
-          fetch(`https://vantratours-swart.vercel.app/api/packages`)
+          fetch(`https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//api/categories`),
+          fetch(`https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//api/packages`)
         ]);
 
         const categoriesData = await categoriesRes.json();
