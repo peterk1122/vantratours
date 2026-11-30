@@ -8,7 +8,7 @@ import TourRowSection from '@/components/sections/TourRowSection';
 import WhyBookSection from '@/components/sections/WhyBookSection';
 import HomeSections from '@/components/sections/HomeSections';
 export const metadata: Metadata = {
-  title: 'Vantra Travel & Tourism | Experiences Worth Traveling For',
+  title: 'Vantra Travel & Tourism | Find Experiences Youll Love',
   description: 'Discover and book tours, attractions and activities with Vantra Travel & Tourism.',
 };
 
