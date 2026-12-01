@@ -43,7 +43,7 @@ const HeroSection: React.FC = () => {
   return (
     <section className="relative bg-gradient-to-b from-[#BBD9F7] to-white pt-32 md:pt-40 pb-24 md:pb-36">
       <div className="max-w-5xl mx-auto px-4 text-center">
-        <h1 className="text-3xl md:text-4xl font-bold text-[#1B2A41]">Experiences worth traveling for</h1>
+        <h1 className="text-3xl md:text-4xl font-bold text-[#1B2A41]">Find Experiences You'll Love</h1>
 
         <div className="relative max-w-3xl mx-auto mt-8 md:mt-10">
           <div className="bg-white rounded-full p-2 flex items-center shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
