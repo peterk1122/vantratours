@@ -131,7 +131,7 @@ const Footer: React.FC = () => {
         {/* Company and Information */}
         <div className="mt-10 pt-8 border-t border-white/40 grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-3xl mx-auto sm:mx-0">
           <div>
-            <h3 className="text-lg font-bold text-#061f40 mb-4">Company</h3>
+            <h3 className="text-lg font-bold text-[#061f40] mb-4">Company</h3>
             <ul className="space-y-3 text-sm">
               {companyLinks.map((link) => (
                 <li key={link.label}>
@@ -158,7 +158,7 @@ const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="text-lg font-bold text-#061f40 mb-4">Catch Us</h3>
+            <h3 className="text-lg font-bold text-[#061f40] mb-4">Catch Us</h3>
             <div className="space-y-3 text-sm">
               <p className="text-white font-bold">{ADDRESS}</p>
               <p>
