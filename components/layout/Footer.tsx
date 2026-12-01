@@ -131,11 +131,11 @@ const Footer: React.FC = () => {
         {/* Company and Information */}
         <div className="mt-10 pt-8 border-t border-white/40 grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-3xl mx-auto sm:mx-0">
           <div>
-            <h3 className="text-lg font-bold text-[#00000] mb-4">Company</h3>
+            <h3 className="text-lg font-bold text-white mb-4">Company</h3>
             <ul className="space-y-3 text-sm">
               {companyLinks.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="text-[#B79439] hover:underline">
+                  <Link href={link.href} className="text-white font-bold hover:underline">
                     {link.label}
                   </Link>
                 </li>
@@ -144,13 +144,13 @@ const Footer: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsB2BModalOpen(true)}
-                  className="text-[#B79439] hover:underline text-left"
+                  className="text-white font-bold hover:underline text-left"
                 >
                   B2B Partnerships &amp; Collaborations
                 </button>
               </li>
               <li>
-                <Link href="/terms-and-conditions" className="text-[#B79439] hover:underline">
+                <Link href="/terms-and-conditions" className="text-white font-bold hover:underline">
                   Terms and Conditions
                 </Link>
               </li>
@@ -158,16 +158,16 @@ const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="text-lg font-bold text-[#00000] mb-4">Information</h3>
+            <h3 className="text-lg font-bold text-white mb-4">Information</h3>
             <div className="space-y-3 text-sm">
-              <p className="text-[#B79439]">{ADDRESS}</p>
+              <p className="text-white font-bold">{ADDRESS}</p>
               <p>
-                <a href={`mailto:${EMAIL}`} className="text-[#B79439] hover:underline break-all">
+                <a href={`mailto:${EMAIL}`} className="text-white font-bold hover:underline break-all">
                   {EMAIL}
                 </a>
               </p>
               <p>
-                <a href={`tel:${PHONE_LINK}`} className="text-[#B79439] hover:underline">
+                <a href={`tel:${PHONE_LINK}`} className="text-white font-bold hover:underline">
                   {PHONE_DISPLAY}
                 </a>
               </p>
