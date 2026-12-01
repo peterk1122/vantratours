@@ -28,7 +28,7 @@ const CategoriesSection: React.FC = () => {
 
   return (
     <section className="max-w-6xl mx-auto px-4 pt-6 pb-10">
-      <h2 className="text-xl font-bold text-[#1B2A41] mb-4">Top Things to Do in Dubai </h2>
+      <h2 className="text-xl font-bold text-[#1B2A41] mb-4">Explore Our Experiences</h2>
       <div className="flex gap-5 overflow-x-auto pb-2 [scrollbar-width:none]">
         {categories.map((c) => (
           <Link
