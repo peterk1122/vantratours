@@ -12,6 +12,25 @@ interface Category {
   image: string;
 }
 
+// Order of the categories in "Explore Our Experiences".
+// Write each keyword in small letters. A category is placed by the first
+// keyword found in its name (or its page address). Categories that match
+// nothing in this list stay after these, in their usual order.
+const CATEGORY_ORDER = ['desert safari', 'city', 'attraction', 'cruise'];
+
+function sortCategories(list: Category[]): Category[] {
+  const rankOf = (c: Category) => {
+    const text = `${c.name || ''} ${c.slug || ''}`.toLowerCase().replace(/[-_]+/g, ' ');
+    const i = CATEGORY_ORDER.findIndex((keyword) => text.includes(keyword));
+    return i === -1 ? CATEGORY_ORDER.length : i;
+  };
+
+  return list
+    .map((c, index) => ({ c, index, rank: rankOf(c) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map((item) => item.c);
+}
+
 const CategoriesSection: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -19,7 +38,7 @@ const CategoriesSection: React.FC = () => {
     fetch(`${API_BASE}/api/categories`)
       .then((r) => r.json())
       .then((d) => {
-        if (d.success && Array.isArray(d.data)) setCategories(d.data);
+        if (d.success && Array.isArray(d.data)) setCategories(sortCategories(d.data));
       })
       .catch((e) => console.error('Error fetching categories:', e));
   }, []);
