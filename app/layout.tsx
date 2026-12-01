@@ -53,9 +53,9 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "LocalBusiness",
               "name": "Vantra Travel & Tourism",
-              "image": "https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//_next/image?url=%2Fimages%2Flogo.webp&w=256&q=75",
+              "image": "https://vantratours.com/_next/image?url=%2Fimages%2Flogo.webp&w=256&q=75",
               "@id": "",
-              "url": "https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io/",
+              "url": "https://vantratours.com",
               "telephone": "+971569578414",
               "priceRange": "140-2200 AED",
               "address": {
@@ -88,28 +88,30 @@ export default function RootLayout({
                 "https://www.facebook.com/dsmartourism",
                 "https://www.youtube.com/@desertsmarttourismllc",
                 "https://www.instagram.com/dsmarttourism",
-                "https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//"
+                "https://vantratours.com/"
               ]
             })
           }}
         />
-        <!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '627973856267616');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=627973856267616&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
+        {/* Meta Pixel */}
+        <Script
+          id="meta-pixel"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              !function(f,b,e,v,n,t,s)
+              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+              n.queue=[];t=b.createElement(e);t.async=!0;
+              t.src=v;s=b.getElementsByTagName(e)[0];
+              s.parentNode.insertBefore(t,s)}(window, document,'script',
+              'https://connect.facebook.net/en_US/fbevents.js');
+              fbq('init', '627973856267616');
+              fbq('track', 'PageView');
+            `,
+          }}
+        />
       
         {/* Google Tag Manager */}
         <Script
@@ -147,6 +149,17 @@ src="https://www.facebook.com/tr?id=627973856267616&ev=PageView&noscript=1"
         }}
       >
         {/* Google Tag Manager (noscript) */}
+        {/* Meta Pixel (noscript) */}
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            height="1"
+            width="1"
+            style={{ display: 'none' }}
+            src="https://www.facebook.com/tr?id=627973856267616&ev=PageView&noscript=1"
+            alt=""
+          />
+        </noscript>
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-MPDHF89"
