@@ -738,6 +738,7 @@ export default function TourDetailsPage() {
       pickupLocation: needsPickupInput(index) ? (pickup[index] || '').trim() : '',
       transferType: o.raw?.transferType,
       extraServices: [],
+      pickupFee: pickupFeeFor(index),
       totalPrice: Number(totalFor(o) + pickupFeeFor(index)),
     });
 
