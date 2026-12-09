@@ -26,6 +26,7 @@ export interface CartItem {
   children: number;
   infants: number;
   
+  pickupFee?: number; // Pickup & drop-off charge (already included in totalPrice)
   totalPrice: number;
 }
 
