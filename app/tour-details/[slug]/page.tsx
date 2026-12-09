@@ -1104,11 +1104,18 @@ export default function TourDetailsPage() {
                                 <Icon name={f.icon} className="w-4 h-4" /> {f.label}
                               </li>
                             ))}
-                            {o.penalty && (
-                              <li className="flex items-start gap-2">
-                                <Icon name="cancel" className="w-4 h-4 shrink-0 mt-0.5" /> {o.penalty}
-                              </li>
-                            )}
+                            <li className="flex items-start gap-2">
+                              <Icon name="cancel" className="w-4 h-4 shrink-0 mt-0.5" />
+                              <Link
+                                href="/Cancellation-Policy"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="underline hover:text-gray-900"
+                              >
+                                Cancellation policy
+                              </Link>
+                            </li>
                           </ul>
 
                           {o.times.length > 0 && (
