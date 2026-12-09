@@ -284,7 +284,7 @@ export default function CartPage() {
                                     </div>
 
                                     <div className="flex justify-between items-center text-sm">
-                                        <Link href="#" className="text-gray-400 underline decoration-dashed text-xs">Cancellation policy</Link>
+                                        <Link href="/Cancellation-Policy" target="_blank" rel="noopener noreferrer" className="text-gray-400 underline decoration-dashed text-xs">Cancellation policy</Link>
                                         <div className="font-bold text-gray-900 text-lg">{item.totalPrice.toLocaleString()} AED</div>
                                     </div>
                                 </div>
