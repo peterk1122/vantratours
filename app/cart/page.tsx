@@ -300,12 +300,23 @@ export default function CartPage() {
                       <h3 className="font-bold text-gray-800 mb-4 pb-2 border-b border-gray-400/30">Order Summary</h3>
                       
                       <div className="space-y-3 mb-6">
-                          {items.map((item, idx) => (
-                              <div key={idx} className="flex justify-between text-sm">
-                                  <span className="text-gray-700 truncate w-32">{item.title}</span>
-                                  <span className="font-bold text-gray-900">{item.totalPrice.toLocaleString()} AED</span>
-                              </div>
-                          ))}
+                          {items.map((item, idx) => {
+                              const fee = item.pickupFee || 0;
+                              return (
+                                  <div key={idx} className="text-sm">
+                                      <div className="flex justify-between gap-3">
+                                          <span className="text-gray-700">{item.title}</span>
+                                          <span className="font-bold text-gray-900 whitespace-nowrap">{(item.totalPrice - fee).toLocaleString()} AED</span>
+                                      </div>
+                                      {fee > 0 && (
+                                          <div className="flex justify-between gap-3 mt-1">
+                                              <span className="text-gray-600">Pickup &amp; Drop-off</span>
+                                              <span className="font-bold text-gray-900 whitespace-nowrap">{fee.toLocaleString()} AED</span>
+                                          </div>
+                                      )}
+                                  </div>
+                              );
+                          })}
                       </div>
 
                       <div className="border-t border-gray-400/30 pt-4 mb-4">
