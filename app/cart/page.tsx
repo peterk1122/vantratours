@@ -30,6 +30,9 @@ export default function CartPage() {
   }));
   const totalWithVat = Math.round(itemsWithVat.reduce((sum, item) => sum + item.totalPrice, 0) * 100) / 100;
   const vatAmount = Math.round((totalWithVat - cartTotal) * 100) / 100;
+  // Pickup box only appears when a tour in the cart has a pickup location
+  const hasPickup = items.some((item) => item.pickupLocation);
+
   const formatAed = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const [buyerInfo, setBuyerInfo] = useState({
@@ -60,6 +63,10 @@ export default function CartPage() {
        // Basic validation
     if (!buyerInfo.email || !buyerInfo.firstName || !buyerInfo.lastName || !buyerInfo.phone) {
        setError("Please fill in all buyer information.");
+       return;
+    }
+    if (hasPickup && !buyerInfo.pickupLocation.trim()) {
+       setError("Please enter your pick up location.");
        return;
     }
     setError(null);
@@ -96,6 +103,10 @@ export default function CartPage() {
     // Basic validation
     if (!buyerInfo.email) {
        setError("Please enter your email address.");
+       return;
+    }
+    if (hasPickup && !buyerInfo.pickupLocation.trim()) {
+       setError("Please enter your pick up location.");
        return;
     }
     setError(null);
@@ -222,9 +233,9 @@ export default function CartPage() {
                         </div>
                     </div>
 
-                    {(
+                    {hasPickup && (
                         <div className="mt-4">
-                            <label className="block text-xs font-semibold text-gray-500 mb-1">Pick Up Location <span className="text-gray-400 font-normal">(optional)</span></label>
+                            <label className="block text-xs font-semibold text-gray-500 mb-1">Pick Up Location <span className="text-red-500">*</span></label>
                             <input type="text" name="pickupLocation" value={buyerInfo.pickupLocation} onChange={handleBuyerChange} placeholder="Enter your pick up address" className="w-full bg-gray-200 border-none rounded-md px-4 py-3 focus:ring-2 focus:ring-[#F85E46]" />
                         </div>
                     )}
