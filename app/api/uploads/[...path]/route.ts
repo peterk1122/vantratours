@@ -2,6 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 
+// Pictures are looked for in two places, in this order:
+// 1) the permanent folder (UPLOAD_DIR, e.g. /data/uploads) - new uploads
+// 2) public/uploads - older pictures that are stored in GitHub
+const searchFolders = (): string[] => {
+  const folders: string[] = [];
+  if (process.env.UPLOAD_DIR) folders.push(path.resolve(process.env.UPLOAD_DIR));
+  folders.push(path.join(process.cwd(), 'public', 'uploads'));
+  return folders;
+};
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> }
@@ -9,13 +19,23 @@ export async function GET(
   try {
     // Await params for Next.js 15 compatibility
     const resolvedParams = await params;
-    
+
     // Join the path segments
     const filePath = resolvedParams.path.join('/');
-    const fullPath = path.join(process.cwd(), 'public', 'uploads', filePath);
 
-    // Check if file exists
-    if (!fs.existsSync(fullPath)) {
+    // Find the file in the first folder that has it
+    let fullPath = '';
+    for (const folder of searchFolders()) {
+      const candidate = path.join(folder, filePath);
+      // Safety: never read outside the uploads folder
+      if (!candidate.startsWith(folder + path.sep)) continue;
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        fullPath = candidate;
+        break;
+      }
+    }
+
+    if (!fullPath) {
       return new NextResponse('File not found', { status: 404 });
     }
 
