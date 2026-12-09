@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/db';
 import Category from '@/models/Category';
 import path from 'path';
-import { writeFile } from 'fs/promises';
+import { mkdir, writeFile } from 'fs/promises';
+import { getUploadDir } from '@/lib/file-upload';
 import sharp from 'sharp';
 
 const toSlug = (value: string) =>
@@ -70,11 +71,11 @@ export async function PUT(request: Request) {
         .toBuffer();
 
         const filename = `${Date.now()}-${file.name.replace(/\.[^/.]+$/, "")}.jpg`;
-        const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-        // Ensure dir exists (it should)
+        const uploadDir = getUploadDir();
+        await mkdir(uploadDir, { recursive: true });
         const filepath = path.join(uploadDir, filename);
         await writeFile(filepath, compressedBuffer);
-        updateData.image = `https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//api/uploads/${filename}`;
+        updateData.image = `/api/uploads/${filename}`;
     }
 
     const updatedCategory = await Category.findByIdAndUpdate(id, updateData, { new: true });
@@ -114,12 +115,13 @@ export async function POST(request: Request) {
 
     const filename = `${Date.now()}-${file.name.replace(/\.[^/.]+$/, "")}.jpg`;
     // Ensure the uploads directory exists - though we create it in setup, good to be safe or rely on it existing
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+    const uploadDir = getUploadDir();
+    await mkdir(uploadDir, { recursive: true });
     const filepath = path.join(uploadDir, filename);
 
     await writeFile(filepath, compressedBuffer);
 
-    const imageUrl = `https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//api/uploads/${filename}`;
+    const imageUrl = `/api/uploads/${filename}`;
 
     // Use a user-provided slug if given, otherwise auto-generate from the name
     const customSlug = formData.get('slug') as string;
