@@ -23,6 +23,26 @@ const PRICE_RED = '#d92d20';
 const DEFAULT_CURRENCY = 'AED';
 const WHATSAPP = 'https://wa.me/971569578414';
 
+/* Pickup rule: Desert Safari and City Tours include free pickup.
+   Every other tour pays PICKUP_FEE_PER_PERSON per guest (adults + children).
+   The tour type is read from its category (and subcategory) name or slug. */
+const PICKUP_FEE_PER_PERSON = 300;
+const FREE_PICKUP_WORDS = ['desert', 'city'];
+
+const categoryText = (c: any): string => {
+  if (!c) return '';
+  if (typeof c === 'string') return /^[a-f0-9]{24}$/i.test(c) ? '' : c;
+  return `${c.name || ''} ${c.slug || ''} ${c.title || ''}`;
+};
+
+/* Returns true only when we know the category and it is NOT desert safari / city tour.
+   If the tour has no category yet, no fee is charged. */
+const pickupIsPaid = (pkg: any): boolean => {
+  const text = `${categoryText(pkg?.category)} ${categoryText(pkg?.subcategory)}`.trim().toLowerCase();
+  if (!text) return false;
+  return !FREE_PICKUP_WORDS.some((w) => text.includes(w));
+};
+
 const imageSrc = (img?: string | null): string => {
   if (!img) return '';
 
@@ -661,6 +681,8 @@ export default function TourDetailsPage() {
       ? Math.max(1, o.maxPax > 0 ? Math.ceil((adults + children) / o.maxPax) : 1)
       : 0;
 
+  const pickupFee = pickupIsPaid(pkg) ? PICKUP_FEE_PER_PERSON * (adults + children) : 0;
+
   const totalFor = (o: OptionView) =>
     o.pricingType === 'person'
       ? adults * o.adult + children * o.child + infants * o.infant
@@ -710,14 +732,14 @@ export default function TourDetailsPage() {
       pickupLocation: pickup[index].trim(),
       transferType: o.raw?.transferType,
       extraServices: [],
-      totalPrice: Number(totalFor(o)),
+      totalPrice: Number(totalFor(o) + pickupFee),
     });
 
     // No redirect here. Show confirmation only.
     setAddedModal({
       title: pkg.title,
       option: o.title,
-      total: totalFor(o),
+      total: totalFor(o) + pickupFee,
       currency: o.currency,
     });
   };
@@ -1024,7 +1046,7 @@ export default function TourDetailsPage() {
                     {options.map((o, i) => {
                       const active = i === selectedOption;
                       const time = selectedTime[i] || o.times[0];
-                      const total = totalFor(o);
+                      const total = totalFor(o) + pickupFee;
                       const isPerson = o.pricingType === 'person';
                       const errorHere = formError && formError.index === i ? formError : null;
                       const pickupMissing = errorHere?.field === 'pickup';
@@ -1135,6 +1157,11 @@ export default function TourDetailsPage() {
                                   {errorHere?.msg}
                                 </p>
                               )}
+                              <p className="text-[11px] text-gray-500 mt-1.5">
+                                {pickupFee > 0
+                                  ? `Pickup fee: ${PICKUP_FEE_PER_PERSON} ${o.currency} per person`
+                                  : 'Pickup is included'}
+                              </p>
                             </div>
                           )}
 
@@ -1171,6 +1198,11 @@ export default function TourDetailsPage() {
                                 </>
                               )}
                             </div>
+                            {pickupFee > 0 && (
+                              <p className="text-[11px] text-gray-500">
+                                Pickup: {adults + children} × {PICKUP_FEE_PER_PERSON} = {money(pickupFee)}
+                              </p>
+                            )}
                             <p className="text-[11px] text-gray-400">All taxes and fees included</p>
                             <button
                               type="button"
