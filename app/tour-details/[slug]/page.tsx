@@ -536,6 +536,7 @@ export default function TourDetailsPage() {
   const [selectedOption, setSelectedOption] = useState(0);
   const [selectedTime, setSelectedTime] = useState<Record<number, string>>({});
   const [pickup, setPickup] = useState<Record<number, string>>({});
+  const [wantsPickup, setWantsPickup] = useState<Record<number, boolean>>({});
   const [formError, setFormError] = useState<FormError>(null);
   const [showFullDesc, setShowFullDesc] = useState(false);
   const [addedModal, setAddedModal] = useState<{
@@ -681,7 +682,12 @@ export default function TourDetailsPage() {
       ? Math.max(1, o.maxPax > 0 ? Math.ceil((adults + children) / o.maxPax) : 1)
       : 0;
 
-  const pickupFee = pickupIsPaid(pkg) ? PICKUP_FEE_PER_PERSON * (adults + children) : 0;
+  // 'included' = Desert Safari / City Tours (free pickup, always on)
+  // 'paid'     = every other tour (customer chooses pickup + drop-off for the fee)
+  const pickupMode: 'included' | 'paid' = pickupIsPaid(pkg) ? 'paid' : 'included';
+  const needsPickupInput = (i: number) => pickupMode === 'included' || !!wantsPickup[i];
+  const pickupFeeFor = (i: number) =>
+    pickupMode === 'paid' && wantsPickup[i] ? PICKUP_FEE_PER_PERSON * (adults + children) : 0;
 
   const totalFor = (o: OptionView) =>
     o.pricingType === 'person'
@@ -706,7 +712,7 @@ export default function TourDetailsPage() {
     }
 
     // 2) Pickup location check (required)
-    if (!(pickup[index] || '').trim()) {
+    if (needsPickupInput(index) && !(pickup[index] || '').trim()) {
       setFormError({ index, field: 'pickup', msg: 'Pickup location is required.' });
       return;
     }
@@ -729,17 +735,17 @@ export default function TourDetailsPage() {
       children,
       infants,
       timeSlot: selectedTime[index] || o.times[0],
-      pickupLocation: pickup[index].trim(),
+      pickupLocation: needsPickupInput(index) ? (pickup[index] || '').trim() : '',
       transferType: o.raw?.transferType,
       extraServices: [],
-      totalPrice: Number(totalFor(o) + pickupFee),
+      totalPrice: Number(totalFor(o) + pickupFeeFor(index)),
     });
 
     // No redirect here. Show confirmation only.
     setAddedModal({
       title: pkg.title,
       option: o.title,
-      total: totalFor(o) + pickupFee,
+      total: totalFor(o) + pickupFeeFor(index),
       currency: o.currency,
     });
   };
@@ -1046,7 +1052,8 @@ export default function TourDetailsPage() {
                     {options.map((o, i) => {
                       const active = i === selectedOption;
                       const time = selectedTime[i] || o.times[0];
-                      const total = totalFor(o) + pickupFee;
+                      const fee = pickupFeeFor(i);
+                      const total = totalFor(o) + fee;
                       const isPerson = o.pricingType === 'person';
                       const errorHere = formError && formError.index === i ? formError : null;
                       const pickupMissing = errorHere?.field === 'pickup';
@@ -1138,30 +1145,51 @@ export default function TourDetailsPage() {
 
                           {active && (
                             <div className="mt-4">
-                              <input
-                                type="text"
-                                value={pickup[i] || ''}
-                                onClick={(e) => e.stopPropagation()}
-                                onChange={(e) => {
-                                  setPickup((s) => ({ ...s, [i]: e.target.value }));
-                                  if (formError?.index === i && formError.field === 'pickup') setFormError(null);
-                                }}
-                                placeholder="Pickup location (hotel name) *"
-                                aria-invalid={pickupMissing}
-                                className={`w-full border rounded-lg px-3 py-2 text-xs outline-none focus:border-gray-500 ${
-                                  pickupMissing ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                                }`}
-                              />
-                              {pickupMissing && (
-                                <p className="text-xs font-semibold mt-1.5" style={{ color: PRICE_RED }}>
-                                  {errorHere?.msg}
-                                </p>
+                              {pickupMode === 'paid' && (
+                                <label
+                                  className="flex items-start gap-2 text-xs text-gray-800 cursor-pointer mb-3"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={!!wantsPickup[i]}
+                                    onChange={(e) => {
+                                      setWantsPickup((s) => ({ ...s, [i]: e.target.checked }));
+                                      if (formError?.index === i && formError.field === 'pickup') setFormError(null);
+                                    }}
+                                    className="mt-0.5 h-4 w-4"
+                                  />
+                                  <span>
+                                    <b>Add pickup &amp; drop-off</b> (+{PICKUP_FEE_PER_PERSON} {o.currency} per person)
+                                  </span>
+                                </label>
                               )}
-                              <p className="text-[11px] text-gray-500 mt-1.5">
-                                {pickupFee > 0
-                                  ? `Pickup fee: ${PICKUP_FEE_PER_PERSON} ${o.currency} per person`
-                                  : 'Pickup is included'}
-                              </p>
+                              {needsPickupInput(i) && (
+                                <>
+                                  <input
+                                    type="text"
+                                    value={pickup[i] || ''}
+                                    onClick={(e) => e.stopPropagation()}
+                                    onChange={(e) => {
+                                      setPickup((s) => ({ ...s, [i]: e.target.value }));
+                                      if (formError?.index === i && formError.field === 'pickup') setFormError(null);
+                                    }}
+                                    placeholder="Pickup location (hotel name) *"
+                                    aria-invalid={pickupMissing}
+                                    className={`w-full border rounded-lg px-3 py-2 text-xs outline-none focus:border-gray-500 ${
+                                      pickupMissing ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                    }`}
+                                  />
+                                  {pickupMissing && (
+                                    <p className="text-xs font-semibold mt-1.5" style={{ color: PRICE_RED }}>
+                                      {errorHere?.msg}
+                                    </p>
+                                  )}
+                                  {pickupMode === 'included' && (
+                                    <p className="text-[11px] text-gray-500 mt-1.5">Pickup is included</p>
+                                  )}
+                                </>
+                              )}
                             </div>
                           )}
 
@@ -1198,12 +1226,11 @@ export default function TourDetailsPage() {
                                 </>
                               )}
                             </div>
-                            {pickupFee > 0 && (
+                            {fee > 0 && (
                               <p className="text-[11px] text-gray-500">
-                                Pickup: {adults + children} × {PICKUP_FEE_PER_PERSON} = {money(pickupFee)}
+                                Pickup &amp; drop-off: {adults + children} × {PICKUP_FEE_PER_PERSON} = {money(fee)}
                               </p>
                             )}
-                            <p className="text-[11px] text-gray-400">All taxes and fees included</p>
                             <button
                               type="button"
                               onClick={(e) => {
