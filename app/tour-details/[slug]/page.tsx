@@ -24,9 +24,10 @@ const DEFAULT_CURRENCY = 'AED';
 const WHATSAPP = 'https://wa.me/971569578414';
 
 /* Pickup rule: Desert Safari and City Tours include free pickup.
-   Every other tour pays PICKUP_FEE_PER_PERSON per guest (adults + children).
+   Every other tour pays PICKUP_FEE per group of PICKUP_GROUP_SIZE guests (adults + children): 1-6 = 300, 7-12 = 600, 13-18 = 900 ...
    The tour type is read from its category (and subcategory) name or slug. */
-const PICKUP_FEE_PER_PERSON = 300;
+const PICKUP_FEE_PER_GROUP = 300;
+const PICKUP_GROUP_SIZE = 6;
 const FREE_PICKUP_WORDS = ['desert', 'city'];
 
 const categoryText = (c: any): string => {
@@ -686,8 +687,9 @@ export default function TourDetailsPage() {
   // 'paid'     = every other tour (customer chooses pickup + drop-off for the fee)
   const pickupMode: 'included' | 'paid' = pickupIsPaid(pkg) ? 'paid' : 'included';
   const needsPickupInput = (i: number) => pickupMode === 'included' || !!wantsPickup[i];
+  const pickupGroups = Math.max(1, Math.ceil((adults + children) / PICKUP_GROUP_SIZE));
   const pickupFeeFor = (i: number) =>
-    pickupMode === 'paid' && wantsPickup[i] ? PICKUP_FEE_PER_PERSON * (adults + children) : 0;
+    pickupMode === 'paid' && wantsPickup[i] ? PICKUP_FEE_PER_GROUP * pickupGroups : 0;
 
   const totalFor = (o: OptionView) =>
     o.pricingType === 'person'
@@ -1168,7 +1170,7 @@ export default function TourDetailsPage() {
                                     className="mt-0.5 h-4 w-4"
                                   />
                                   <span>
-                                    <b>Add pickup &amp; drop-off</b> (+{PICKUP_FEE_PER_PERSON} {o.currency} per person)
+                                    <b>Add pickup &amp; drop-off</b> (+{PICKUP_FEE_PER_GROUP} {o.currency} per group of up to {PICKUP_GROUP_SIZE} guests)
                                   </span>
                                 </label>
                               )}
@@ -1236,7 +1238,7 @@ export default function TourDetailsPage() {
                             </div>
                             {fee > 0 && (
                               <p className="text-[11px] text-gray-500">
-                                Pickup &amp; drop-off: {adults + children} × {PICKUP_FEE_PER_PERSON} = {money(fee)}
+                                Pickup &amp; drop-off: {pickupGroups} × {PICKUP_FEE_PER_GROUP} = {money(fee)}
                               </p>
                             )}
                             <button
