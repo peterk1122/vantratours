@@ -6,14 +6,17 @@ import Footer from '@/components/layout/Footer';
 import Image from 'next/image';
 import { useCart } from '@/context/CartContext';
 import Link from 'next/link';
-import { loadStripe, StripeElementsOptions } from '@stripe/stripe-js';
-import { Elements } from '@stripe/react-stripe-js';
-import CheckoutForm from '@/components/checkout/CheckoutForm';
 import { useRouter } from 'next/navigation';
 import { countryCodes } from '@/lib/countryCodes';
+import { loadStripe } from '@stripe/stripe-js';
+import { Elements } from '@stripe/react-stripe-js';
+import CheckoutForm from '@/components/checkout/CheckoutForm';
 
-// Make sure to add your public key to .env.local
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '');
+// ---- Which online payment provider is active? ----
+// Set NEXT_PUBLIC_PAYMENT_PROVIDER in Coolify to "nomod" or "stripe" (default: nomod), then redeploy.
+const PAYMENT_PROVIDER = (process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || 'nomod').toLowerCase();
+const USE_STRIPE = PAYMENT_PROVIDER === 'stripe';
+const stripePromise = USE_STRIPE ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '') : null;
 
 export default function CartPage() {
   const { items, removeFromCart, cartTotal, clearCart } = useCart();
@@ -52,7 +55,7 @@ export default function CartPage() {
     }
   }, [items]);
 
-  const [paymentMethod, setPaymentMethod] = useState<'stripe' | 'pay_later'>('stripe');
+  const [paymentMethod, setPaymentMethod] = useState<'online' | 'pay_later'>('online');
   const [loading, setLoading] = useState(false);
 
   const handleBuyerChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -99,8 +102,8 @@ export default function CartPage() {
     }
   };
 
-  const handleCheckout = async () => {
-    // Basic validation
+  // ---- Stripe flow (only used when NEXT_PUBLIC_PAYMENT_PROVIDER=stripe) ----
+  const handleStripeCheckout = async () => {
     if (!buyerInfo.email) {
        setError("Please enter your email address.");
        return;
@@ -110,8 +113,6 @@ export default function CartPage() {
        return;
     }
     setError(null);
-
-    // Create Payment Intent
     try {
         const res = await fetch(`/api/create-payment-intent`, {
             method: 'POST',
@@ -131,7 +132,6 @@ export default function CartPage() {
   };
 
   const handlePaymentSuccess = async (paymentIntentId: string) => {
-      // Save order to database
       try {
           const res = await fetch(`/api/bookings`, {
               method: 'POST',
@@ -156,13 +156,9 @@ export default function CartPage() {
       }
   };
 
-  const appearance = {
-    theme: 'stripe' as const,
-  };
-  
-  const options: any = {
+  const stripeOptions: any = {
     clientSecret: clientSecret || '',
-    appearance,
+    appearance: { theme: 'stripe' as const },
     defaultValues: {
       billingDetails: {
         name: `${buyerInfo.firstName} ${buyerInfo.lastName}`.trim(),
@@ -171,6 +167,45 @@ export default function CartPage() {
       }
     }
   };
+
+  // Pay online with Nomod (only used when NEXT_PUBLIC_PAYMENT_PROVIDER=nomod): create a hosted checkout, then send the customer to it
+  const handleCheckout = async () => {
+    if (!buyerInfo.email || !buyerInfo.firstName || !buyerInfo.lastName || !buyerInfo.phone) {
+       setError("Please fill in all buyer information.");
+       return;
+    }
+    if (hasPickup && !buyerInfo.pickupLocation.trim()) {
+       setError("Please enter your pick up location.");
+       return;
+    }
+    setError(null);
+    setLoading(true);
+
+    try {
+        const res = await fetch(`/api/nomod/checkout`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: itemsWithVat, buyerInfo, amount: totalWithVat }),
+        });
+        const data = await res.json();
+        if (data.success && data.url) {
+            window.location.href = data.url; // Nomod hosted payment page
+            return;
+        }
+        setError(data.error || "Failed to start payment. Please try again.");
+    } catch (err) {
+        console.error(err);
+        setError("Network error. Please try again.");
+    }
+    setLoading(false);
+  };
+
+  // Message when the customer comes back from Nomod without paying
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get('payment');
+    if (p === 'cancelled') setError("Payment was cancelled. You can try again below.");
+    if (p === 'failed') setError("Payment failed. Please try again or choose another method.");
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -342,9 +377,9 @@ export default function CartPage() {
                               <input 
                                   type="radio" 
                                   name="paymentMethod" 
-                                  value="stripe" 
-                                  checked={paymentMethod === 'stripe'} 
-                                  onChange={() => { setPaymentMethod('stripe'); setClientSecret(null); }}
+                                  value="online" 
+                                  checked={paymentMethod === 'online'} 
+                                  onChange={() => { setPaymentMethod('online'); setClientSecret(null); }}
                                   className="h-5 w-5 text-[#F85E46] focus:ring-[#F85E46]"
                               />
                               <span className="text-gray-800 font-medium">Pay Online (Credit/Debit Card)</span>
@@ -366,20 +401,30 @@ export default function CartPage() {
                       </div>
 
                       {/* Payment Section */}
-                      {paymentMethod === 'stripe' ? (
-                          clientSecret ? (
-                             <Elements options={options} stripe={stripePromise}>
-                                 <CheckoutForm amount={totalWithVat} buyerInfo={buyerInfo} onSuccess={handlePaymentSuccess} />
-                             </Elements>
+                      {paymentMethod === 'online' ? (
+                          USE_STRIPE ? (
+                              clientSecret ? (
+                                  <Elements options={stripeOptions} stripe={stripePromise}>
+                                      <CheckoutForm amount={totalWithVat} buyerInfo={buyerInfo} onSuccess={handlePaymentSuccess} />
+                                  </Elements>
+                              ) : (
+                                  items.length > 0 && (
+                                      <button 
+                                          onClick={handleStripeCheckout}
+                                          className="w-full bg-[#F85E46] text-white font-bold py-4 rounded-lg shadow-md hover:bg-[#e54d36] transition duration-200 mb-4"
+                                      >
+                                          Proceed to Payment
+                                      </button>
+                                  )
+                              )
                           ) : (
-                            items.length > 0 && (
-                                <button 
-                                    onClick={handleCheckout}
-                                    className="w-full bg-[#F85E46] text-white font-bold py-4 rounded-lg shadow-md hover:bg-[#e54d36] transition duration-200 mb-4"
-                                >
-                                    Proceed to Payment
-                                </button>
-                            )
+                              <button 
+                                  onClick={handleCheckout}
+                                  disabled={loading}
+                                  className="w-full bg-[#F85E46] text-white font-bold py-4 rounded-lg shadow-md hover:bg-[#e54d36] transition duration-200 mb-4 disabled:opacity-50"
+                              >
+                                  {loading ? 'Redirecting to payment...' : 'Proceed to Payment'}
+                              </button>
                           )
                       ) : (
                           <button 
