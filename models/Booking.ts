@@ -61,7 +61,7 @@ const BookingSchema = new mongoose.Schema({
   paymentIntentId: String,
   paymentMethod: {
       type: String,
-      enum: ['stripe', 'cash', 'pay_later'], // 'cash' and 'pay_later' can be treated similarly
+      enum: ['stripe', 'nomod', 'cash', 'pay_later'], // 'cash' and 'pay_later' can be treated similarly
       default: 'stripe'
   },
 
