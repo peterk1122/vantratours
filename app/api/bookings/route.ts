@@ -1,4 +1,3 @@
-
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers'; // Added imports
 import dbConnect from '@/lib/db';
@@ -6,6 +5,16 @@ import Booking from '@/models/Booking';
 import { verifyToken } from '@/lib/auth'; // Added import
 
 import { sendBookingConfirmation } from '@/lib/mail'; // Added import
+
+// Join country code + local number, e.g. ("+1876", "9876543565") -> "+18769876543565".
+// A leading 0 on the local number is dropped (0501234567 with +971 -> +971501234567).
+function fullPhone(countryCode?: string, phone?: string) {
+  const p = (phone || '').replace(/[\s()-]/g, '');
+  if (!p) return '';
+  if (p.startsWith('+')) return p; // customer already typed the code
+  const cc = (countryCode || '').replace(/\s/g, '');
+  return `${cc}${p.replace(/^0+/, '')}`;
+}
 
 export async function POST(request: Request) {
   try {
@@ -61,7 +70,7 @@ export async function POST(request: Request) {
             firstName: buyerInfo.firstName,
             lastName: buyerInfo.lastName,
             email: buyerInfo.email,
-            phone: buyerInfo.phone,
+            phone: fullPhone(buyerInfo.countryCode, buyerInfo.phone), // includes the country code
             countryCode: buyerInfo.countryCode,
             pickupLocation: item.pickupLocation || buyerInfo.pickupLocation,
         },
