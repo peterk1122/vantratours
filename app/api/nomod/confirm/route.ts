@@ -7,6 +7,15 @@ import PendingOrder from '@/models/PendingOrder';
 import { verifyToken } from '@/lib/auth';
 import { sendBookingConfirmation } from '@/lib/mail';
 
+// Join country code + local number, e.g. ("+1876", "9876543565") -> "+18769876543565".
+function fullPhone(countryCode?: string, phone?: string) {
+  const p = (phone || '').replace(/[\s()-]/g, '');
+  if (!p) return '';
+  if (p.startsWith('+')) return p;
+  const cc = (countryCode || '').replace(/\s/g, '');
+  return `${cc}${p.replace(/^0+/, '')}`;
+}
+
 // Called by /booking/nomod-return. Asks Nomod if the checkout is paid and, only then,
 // creates the bookings (exactly once, even if this is called twice).
 export async function POST(request: Request) {
@@ -99,7 +108,7 @@ export async function POST(request: Request) {
             firstName: buyerInfo.firstName,
             lastName: buyerInfo.lastName,
             email: buyerInfo.email,
-            phone: buyerInfo.phone,
+            phone: fullPhone(buyerInfo.countryCode, buyerInfo.phone), // includes the country code
             countryCode: buyerInfo.countryCode,
             pickupLocation: item.pickupLocation || buyerInfo.pickupLocation,
           },
