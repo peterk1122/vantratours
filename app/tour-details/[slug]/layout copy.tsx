@@ -8,7 +8,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   
   try {
-    const res = await fetch(`https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//api/packages?slug=${slug}`);
+    const res = await fetch(`/api/packages?slug=${slug}`);
     if (!res.ok) throw new Error('Failed to fetch');
     const json = await res.json();
     

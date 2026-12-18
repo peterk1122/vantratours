@@ -1,8 +1,8 @@
 # llms.txt 
-# https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io/
+# https://vantratours.com/
 
 site_name: Vantra Travel & Tourism
-site_url: https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io/
+site_url: https://vantratours.com/
 site_type: travel and tourism services
 
 description:
@@ -24,19 +24,19 @@ service_locations:
 - United Arab Emirates
 
 main_pages:
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//city-tours-sightseeing
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//attractions-theme-parks
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//cruises-luxury-experiences
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//desert-safaris-adventures
+https://vantratours.com//
+https://vantratours.com//city-tours-sightseeing
+https://vantratours.com//attractions-theme-parks
+https://vantratours.com//cruises-luxury-experiences
+https://vantratours.com//desert-safaris-adventures
 
 tour_pages:
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//tour-details/dubai-city-tour
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//tour-details/abu-dhabi-city-tour
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//tour-details/city-tour-ras-al-khaimah
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//tour-details/dubai-yacht-tour
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//tour-details/dhow-cruise-with-dinner
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//tour-details/Carnival-cruise-Dubai-booking
+https://vantratours.com//tour-details/dubai-city-tour
+https://vantratours.com//tour-details/abu-dhabi-city-tour
+https://vantratours.com//tour-details/city-tour-ras-al-khaimah
+https://vantratours.com//tour-details/dubai-yacht-tour
+https://vantratours.com//tour-details/dhow-cruise-with-dinner
+https://vantratours.com//tour-details/Carnival-cruise-Dubai-booking
 
 content_topics:
 - desert safari tours
@@ -55,10 +55,10 @@ content_types:
 
 brand:
 name: Vantra Travel & Tourism
-website: https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io/
+website: https://vantratours.com/
 
 sitemap:
-https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io//sitemap_index.xml
+https://vantratours.com//sitemap_index.xml
 
 contact:
-website: https://ay7obmpm9g7wtdlddyetzret.45.90.108.108.sslip.io/
+website: https://vantratours.com/
