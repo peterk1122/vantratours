@@ -252,25 +252,22 @@ export default function Dashboard() {
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ref ID</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pick Up Location</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Package</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Guests</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Details</th>
+                                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ref ID</th>
+                                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pick Up Location</th>
+                                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Package</th>
+                                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Details</th>
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
                             {bookings.map((booking) => (
                                 <tr key={booking._id} className="hover:bg-gray-50 transition-colors">
-                                    <td className="px-6 py-4 whitespace-nowrap text-xs text-gray-500 font-mono">
+                                    <td className="px-3 py-4 whitespace-nowrap text-xs text-gray-500 font-mono">
                                         {booking._id.substring(booking._id.length - 6).toUpperCase()}
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900">
                                         {new Date(booking.date).toLocaleDateString()}
                                         {booking.time && (
                                             <>
@@ -279,48 +276,28 @@ export default function Dashboard() {
                                             </>
                                         )}
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900">
                                         <div className="font-medium">{booking.contactInfo?.firstName} {booking.contactInfo?.lastName}</div>
                                         <div className="text-xs text-gray-500">{booking.contactInfo?.email}</div>
                                         <div className="text-xs text-gray-500">{fullPhone(booking.contactInfo)}</div>
                                     </td>
-                                    <td className="px-6 py-4 text-sm text-gray-500">
+                                    <td className="px-3 py-4 text-sm text-gray-500">
                                         <div className="max-w-[150px] truncate" title={booking.contactInfo?.pickupLocation || 'Not provided'}>
                                             {booking.contactInfo?.pickupLocation || '-'}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                         <div className="font-medium text-gray-900 truncate max-w-[150px]" title={booking.title}>{booking.title}</div>
                                         <div className="text-xs text-blue-500">{booking.optionTitle}</div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {booking.guestDetails?.totalGuests || 0}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
-                                        {booking.pricing?.totalPrice?.toLocaleString()} AED
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="flex flex-col gap-1">
-                                            <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full w-fit ${
-                                                booking.paymentStatus === 'paid' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-                                            }`}>
-                                                {booking.paymentStatus || 'Pending'}
-                                            </span>
-                                            <span className="text-[10px] text-gray-500 uppercase">
-                                                {(booking.paymentMethod === 'pay_later' || booking.paymentMethod === 'cash' || booking.paymentIntentId?.startsWith('pay_later_')) 
-                                                    ? 'User will pay by cash' 
-                                                    : 'Card'}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                                                                                                                                                <td className="px-3 py-4 whitespace-nowrap">
                                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
                                             booking.status === 'confirmed' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'
                                         }`}>
                                             {booking.status}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                                    <td className="px-3 py-4 whitespace-nowrap">
                                         <button
                                             onClick={() => setSelectedBooking(booking)}
                                             className="text-sm font-semibold text-[#F85E46] hover:underline"
