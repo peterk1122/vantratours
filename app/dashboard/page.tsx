@@ -3,6 +3,35 @@
 import Link from 'next/link';
 import { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 
+// Full phone number with country code (old bookings saved the code separately)
+function fullPhone(contact: any) {
+  const phone = (contact?.phone || '').replace(/[\s()-]/g, '');
+  if (!phone) return '-';
+  if (phone.startsWith('+')) return phone;
+  const cc = (contact?.countryCode || '').replace(/\s/g, '');
+  return `${cc}${phone.replace(/^0+/, '')}`;
+}
+
+function paymentLabel(b: any) {
+  if (b.paymentMethod === 'pay_later' || b.paymentMethod === 'cash' || b.paymentIntentId?.startsWith('pay_later_')) return 'Pay later (cash on arrival)';
+  if (b.paymentMethod === 'nomod') return 'Online - Nomod';
+  if (b.paymentMethod === 'stripe') return 'Online - Stripe';
+  return 'Card';
+}
+
+function fmtDateTime(v?: string) {
+  return v ? new Date(v).toLocaleString() : '-';
+}
+
+function Row({ label, value }: { label: string; value: any }) {
+  return (
+    <div className="flex justify-between gap-4 py-2 border-b border-gray-100 text-sm">
+      <span className="text-gray-500 shrink-0">{label}</span>
+      <span className="text-gray-900 font-medium text-right break-words min-w-0">{value === undefined || value === null || value === '' ? '-' : value}</span>
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const [formData, setFormData] = useState({
     name: '',
@@ -19,6 +48,7 @@ export default function Dashboard() {
   // Bookings State
   const [bookings, setBookings] = useState<any[]>([]);
   const [loadingBookings, setLoadingBookings] = useState(true);
+  const [selectedBooking, setSelectedBooking] = useState<any | null>(null);
 
   useEffect(() => {
     fetchInquiries();
@@ -231,6 +261,7 @@ export default function Dashboard() {
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Details</th>
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
@@ -251,7 +282,7 @@ export default function Dashboard() {
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                         <div className="font-medium">{booking.contactInfo?.firstName} {booking.contactInfo?.lastName}</div>
                                         <div className="text-xs text-gray-500">{booking.contactInfo?.email}</div>
-                                        <div className="text-xs text-gray-500">{booking.contactInfo?.phone}</div>
+                                        <div className="text-xs text-gray-500">{fullPhone(booking.contactInfo)}</div>
                                     </td>
                                     <td className="px-6 py-4 text-sm text-gray-500">
                                         <div className="max-w-[150px] truncate" title={booking.contactInfo?.pickupLocation || 'Not provided'}>
@@ -288,6 +319,14 @@ export default function Dashboard() {
                                         }`}>
                                             {booking.status}
                                         </span>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                        <button
+                                            onClick={() => setSelectedBooking(booking)}
+                                            className="text-sm font-semibold text-[#F85E46] hover:underline"
+                                        >
+                                            View more
+                                        </button>
                                     </td>
                                 </tr>
                             ))}
@@ -356,6 +395,92 @@ export default function Dashboard() {
         </div>
 
       </div>
+
+      {/* Booking details pop-up */}
+      {selectedBooking && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setSelectedBooking(null)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 bg-white">
+              <h3 className="text-lg font-bold text-gray-900">
+                Booking {selectedBooking._id.substring(selectedBooking._id.length - 6).toUpperCase()}
+              </h3>
+              <button
+                onClick={() => setSelectedBooking(null)}
+                className="text-gray-500 hover:text-gray-800 text-2xl leading-none"
+                aria-label="Close"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="px-6 py-4 space-y-6">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#F85E46] mb-1">Tour</h4>
+                <Row label="Tour" value={selectedBooking.title} />
+                <Row label="Option" value={selectedBooking.optionTitle} />
+                <Row label="Tour date" value={selectedBooking.date ? new Date(selectedBooking.date).toLocaleDateString() : '-'} />
+                <Row label="Time" value={selectedBooking.time} />
+                <Row label="Pickup location" value={selectedBooking.contactInfo?.pickupLocation} />
+                <Row label="Transfer type" value={selectedBooking.transferType} />
+              </div>
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#F85E46] mb-1">Customer</h4>
+                <Row label="Name" value={`${selectedBooking.contactInfo?.firstName || ''} ${selectedBooking.contactInfo?.lastName || ''}`.trim()} />
+                <Row label="Email" value={selectedBooking.contactInfo?.email} />
+                <Row label="Phone" value={fullPhone(selectedBooking.contactInfo)} />
+                <Row label="Country code" value={selectedBooking.contactInfo?.countryCode} />
+                <Row label="Special requests" value={selectedBooking.contactInfo?.specialRequests} />
+                <Row label="Account" value={selectedBooking.user ? 'Logged-in customer' : 'Guest'} />
+              </div>
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#F85E46] mb-1">Guests</h4>
+                <Row label="Adults" value={selectedBooking.guestDetails?.adults} />
+                <Row label="Children" value={selectedBooking.guestDetails?.children} />
+                <Row label="Infants" value={selectedBooking.guestDetails?.infants} />
+                <Row label="Group guests / vehicles" value={selectedBooking.guestDetails?.guests} />
+                <Row label="Total guests" value={selectedBooking.guestDetails?.totalGuests} />
+              </div>
+
+              {selectedBooking.extraServices?.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#F85E46] mb-1">Extra services</h4>
+                  {selectedBooking.extraServices.map((x: any, i: number) => (
+                    <Row key={i} label={`${x.name}${x.quantity ? ' x ' + x.quantity : ''}`} value={x.total !== undefined ? `${x.total} AED` : x.price !== undefined ? `${x.price} AED` : ''} />
+                  ))}
+                </div>
+              )}
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#F85E46] mb-1">Payment</h4>
+                <Row label="Total amount" value={`${selectedBooking.pricing?.totalPrice?.toLocaleString() ?? '-'} ${selectedBooking.pricing?.currency || 'AED'}`} />
+                <Row label="Payment status" value={selectedBooking.paymentStatus} />
+                <Row label="Payment method" value={paymentLabel(selectedBooking)} />
+                <Row label="Payment reference" value={selectedBooking.paymentIntentId} />
+                <Row label="Booking status" value={selectedBooking.status} />
+                <Row label="Booked on" value={fmtDateTime(selectedBooking.createdAt)} />
+                <Row label="Booking ID" value={selectedBooking._id} />
+              </div>
+            </div>
+
+            <div className="px-6 py-4 border-t flex justify-end sticky bottom-0 bg-white">
+              <button
+                onClick={() => setSelectedBooking(null)}
+                className="bg-[#181E4B] text-white px-5 py-2 rounded-lg hover:bg-[#12163a] transition"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
